@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — teli teri</title>
+<meta name="description" content="teli teri는 빛과 여백으로 삶에 어울리는 공간을 짓는 인테리어 스튜디오입니다.">
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* ===== About 전용 ===== */
+.intro { padding-block: clamp(56px,8vw,120px) clamp(40px,6vw,80px); }
+.intro .eyebrow { display:block; margin-bottom: 22px; }
+.intro h1 {
+  font-family: var(--serif); font-weight: 500;
+  font-size: clamp(34px, 5.2vw, 76px); line-height: 1.1; letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+.intro h1 em { font-style: italic; color: var(--accent); }
+
+.intro__cover { padding-block: clamp(8px,2vw,24px) 0; }
+.intro__cover .photo { aspect-ratio: 1920/1047; }
+
+/* numbered section label */
+.sec-no { display:flex; align-items:baseline; gap:14px; margin-bottom: clamp(28px,4vw,48px); }
+.sec-no .n { font-family: var(--serif); font-size: 15px; color: var(--accent); letter-spacing: 0; }
+.sec-no .t { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); }
+
+/* lede two-col */
+.lede { padding-block: clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.lede__grid { display:grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(32px,5vw,80px); align-items: start; }
+.lede h2 { font-family:var(--serif); font-weight:500; font-size: clamp(24px,2.8vw,38px); letter-spacing:-0.02em; line-height:1.18; }
+.lede__body p { color: var(--muted); font-size: clamp(16px,1.4vw,19px); line-height:1.7; margin-bottom: 1.1em; max-width: 60ch; }
+.lede__body p strong { color: var(--fg); font-weight:500; }
+.lede__sig { font-family:var(--serif); font-style:italic; color: var(--fg) !important; font-size: 18px !important; margin-top: 1.6em !important; }
+
+/* origin — founder's starting point */
+.origin { padding-block: clamp(40px,6vw,80px) clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.origin__grid { display:grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(32px,5vw,80px); align-items: start; }
+.origin__body p { color: var(--muted); font-size: clamp(16px,1.4vw,19px); line-height:1.75; margin-bottom: 1.1em; max-width: 58ch; }
+.origin__body p strong { color: var(--fg); font-weight:500; }
+.origin__pull { font-family: var(--serif); font-weight: 500; font-size: clamp(22px,2.6vw,34px); line-height:1.3; letter-spacing:-0.02em; }
+.origin__pull em { font-style: italic; color: var(--accent); }
+.origin__meta { margin-top: 28px; display:grid; gap:18px; }
+.origin__meta dt { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); }
+.origin__meta dd { font-size: 16px; margin-top: 4px; }
+.origin__meta dd a:hover { color: var(--accent); }
+/* clickable YouTube chip */
+.yt-link {
+  display: inline-flex; align-items: center; gap: 9px;
+  margin-top: 2px; padding: 7px 13px 7px 11px;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  font-size: 14px; line-height: 1; color: var(--fg);
+  transition: border-color .35s ease, color .35s ease, background .35s ease;
+}
+.yt-link svg { width: 19px; height: 19px; flex: none; display: block; }
+.yt-link .yt-mark { fill: var(--muted); transition: fill .35s ease; }
+.yt-link .yt-handle { letter-spacing: .01em; }
+.yt-link:hover { color: var(--fg); border-color: color-mix(in oklab, var(--fg) 34%, transparent); background: color-mix(in oklab, var(--fg) 3.5%, transparent); }
+.yt-link:hover .yt-mark { fill: #ff0033; }
+.foot-yt { display: inline-flex; align-items: center; }
+.foot-yt svg { color: var(--muted); transition: color .35s ease; }
+.foot-yt:hover svg { color: #ff0033; }
+
+/* values */
+.values { padding-block: clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.values__head { margin-bottom: clamp(32px,4vw,56px); }
+.values__head h2 { font-family:var(--serif); font-weight:500; font-size: clamp(26px,3.4vw,46px); letter-spacing:-0.02em; }
+.values__grid { display:grid; grid-template-columns: repeat(3,1fr); gap: clamp(24px,3vw,48px); }
+.value__n { font-family:var(--serif); font-size: 18px; color: var(--accent); }
+.value h3 { font-family:var(--serif); font-weight:500; font-size: clamp(20px,2vw,26px); margin-top: 14px; letter-spacing:-0.01em; }
+.value p { color: var(--muted); font-size: 15px; margin-top: 12px; max-width: 34ch; }
+.value { padding-top: 22px; border-top: 1px solid var(--fg); }
+
+/* process */
+.process { padding-block: clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.process__head { display:flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap:16px; margin-bottom: clamp(24px,3vw,40px); }
+.process__head h2 { font-family:var(--serif); font-weight:500; font-size: clamp(26px,3.4vw,46px); letter-spacing:-0.02em; }
+.steps { display:grid; gap: 0; }
+.step { display:grid; grid-template-columns: 90px 1fr auto; gap: 24px; align-items: baseline; padding-block: 26px; border-top: 1px solid var(--hairline); }
+.step:last-child { border-bottom: 1px solid var(--hairline); }
+.step__n { font-family: var(--serif); font-size: 20px; color: var(--faint); }
+.step__t { font-size: clamp(18px,1.8vw,24px); font-weight: 500; }
+.step__d { color: var(--muted); font-size: 14px; max-width: 40ch; }
+
+/* location */
+.loc { padding-block: clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.loc__grid { display:grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px,4vw,64px); align-items: center; }
+.loc__map { position:relative; border:1px solid var(--hairline); background: var(--raise); overflow:hidden; aspect-ratio: 1/1; }
+.loc__map img { position:absolute; inset:0; width:100%; height:100%; object-fit: cover; display:block; }
+.loc__info h2 { font-family:var(--serif); font-weight:500; font-size: clamp(26px,3vw,42px); letter-spacing:-0.02em; line-height:1.15; }
+.loc__info dl { margin-top: clamp(24px,3vw,36px); display:grid; gap: 22px; }
+.loc__info dt { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); }
+.loc__info dd { font-size: clamp(15px,1.4vw,17px); line-height:1.65; color: var(--muted); margin-top: 7px; max-width: 36ch; }
+.loc__info dd a:hover { color: var(--accent); }
+.loc__map a { position:absolute; inset:0; display:block; }
+.loc__maps { margin-top: clamp(26px,3.4vw,40px); display:flex; flex-wrap:wrap; gap: clamp(22px,3vw,40px); }
+.loc__maps .map-link { display:inline-flex; align-items:center; gap:8px; }
+.loc__maps .map-link .dot { width:6px; height:6px; border-radius:50%; flex:none; background: currentColor; opacity:.4; transition: opacity .2s; }
+.loc__maps .map-link:hover .dot { opacity:1; }
+
+/* trust grid (2-col) */
+.trust { padding-block: clamp(48px,7vw,96px); border-top: 1px solid var(--hairline); }
+.trust__head { display:flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap:16px; margin-bottom: clamp(16px,2vw,24px); }
+.trust__head h2 { font-family:var(--serif); font-weight:500; font-size: clamp(26px,3.4vw,46px); letter-spacing:-0.02em; }
+.trust__lede { font-size: clamp(15px,1.4vw,18px); color: var(--muted); max-width: 52ch; margin-bottom: clamp(28px,3.5vw,52px); }
+.trust__lede strong { color: var(--fg); font-weight:500; }
+.trust__grid { display:grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(32px,5vw,80px); }
+.trust__item { padding-block: 28px; border-top: 1px solid var(--hairline); }
+.trust__item h3 { font-family:var(--serif); font-weight:500; font-size: clamp(19px,2vw,25px); letter-spacing:-0.01em; }
+.trust__item p { color: var(--muted); font-size: 15px; line-height:1.7; margin-top: 12px; max-width: 42ch; }
+
+@media (max-width: 860px) {
+  .lede__grid { grid-template-columns: 1fr; gap: 24px; }
+  .origin__grid { grid-template-columns: 1fr; gap: 28px; }
+  .values__grid { grid-template-columns: 1fr; gap: 28px; }
+  .trust__grid { grid-template-columns: 1fr; gap: 0; }
+  .loc__grid { grid-template-columns: 1fr; gap: 28px; }
+  .step { grid-template-columns: 60px 1fr; }
+  .step__d { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="brand">teli teri<small>Interior Design</small></a>
+    <nav class="nav__links" aria-label="주 메뉴">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="about.html" class="is-active">About</a>
+      <a href="consulting.html" class="nav__cta">Consulting</a>
+    </nav>
+    <button class="nav__burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <section class="intro wrap wrap--wide">
+    <span class="eyebrow">About — teli teri</span>
+    <h1 class="reveal">Intelligence of<br>Interior Design.</h1>
+  </section>
+
+  <section class="intro__cover wrap wrap--wide">
+    <div class="photo reveal has-img" data-label="Studio"><img src="mq6q23au-image.png" alt="teli teri 디자인 상담 — 도면과 자재를 앞에 두고 함께 검토하는 모습"></div>
+  </section>
+
+  <!-- 01 — 어떤 회사인가 -->
+  <section class="lede wrap wrap--wide">
+    <div class="sec-no reveal"><span class="n">01</span><span class="t">어떤 회사인가</span></div>
+    <div class="lede__grid">
+      <h2 class="reveal">공간을 이해하는<br>인테리어를 만듭니다.</h2>
+      <div class="lede__body reveal" data-delay="100">
+        <p>teli teri는 <strong>Rendersol Inc.(주식회사 렌더솔)</strong>의 인테리어 디자인 브랜드입니다. 이름은 <strong>intelligence</strong>와 <strong>interior</strong>를 더해 지었습니다 — 공간을 멋있게 꾸미는 일을 넘어, 구조와 동선을 먼저 읽고 짓는 인테리어라는 뜻입니다.</p>
+        <p>라이프스타일의 새로운 기준을 제시하는 인테리어 디자인 브랜드입니다. 텔리테리는 여러분이 오래 가꾸어 오신 삶의 결과 향기를 소중하게 여기고, 그 위에 공간을 더합니다.</p>
+        <p class="lede__sig">— 강진선, 대표</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 — origin / 시작 -->
+  <section class="origin wrap wrap--wide">
+    <div class="origin__grid">
+      <div class="origin__body reveal">
+        <p class="origin__pull">강진선 대표는 17년간 가구와 제품을 디자인해 온 <em>메이커</em>입니다.</p>
+        <p style="margin-top:1.4em;">도면 앞에서 멈추지 않고, 직접 손으로 만들고 고치며 공간을 익혔습니다. 그 원점에는 오래 전 아버지와 함께 낡은 집 한 채를 1년 넘게 되살린 시간이 있습니다 — 썩어 내려앉은 문틀을 잘라 다시 세우고, 새는 물을 막고 바닥을 다시 잡던 경험에서 <strong>공간은 손과 시간으로 되살아난다</strong>는 믿음이 자랐습니다.</p>
+        <p>그래서 teli teri는 단순한 설계실이 아니라, 가구와 생활 소품, 인테리어까지 직접 만들고 연구하는 <strong>‘생활 디자인 연구소’</strong>를 지향합니다.</p>
+      </div>
+      <div class="origin__side reveal" data-delay="100">
+        <dl class="origin__meta">
+          <div><dt>대표 · Director</dt><dd>강진선</dd></div>
+          <div><dt>운영 · Operated by</dt><dd>Rendersol Inc.</dd></div>
+          <div><dt>채널 · Channel</dt><dd><a class="yt-link" href="https://www.youtube.com/@designerjinsun" target="_blank" rel="noopener" aria-label="YouTube 채널 @designerjinsun 새 창에서 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="yt-mark" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"></path></svg><span class="yt-handle">@designerjinsun</span></a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 — 가치관 -->
+  <section class="values wrap wrap--wide">
+    <div class="sec-no reveal"><span class="n">02</span><span class="t">가치관</span></div>
+    <div class="values__head reveal"><h2>세 가지 태도</h2></div>
+    <div class="values__grid">
+      <div class="value reveal">
+        <div class="value__n">01</div>
+        <h3>구조 먼저</h3>
+        <p>좋은 자재와 마감도 중요하지만, 그 전에 배치와 동선을 바르게 잡습니다. 잘 잡힌 레이아웃은 시간이 지나도 낡지 않습니다.</p>
+      </div>
+      <div class="value reveal" data-delay="80">
+        <div class="value__n">02</div>
+        <h3>정직</h3>
+        <p>보이지 않는 공정까지 먼저 설명합니다. 매일 현장의 진행 상황을 공유하고, 왜 이 재료와 이 순서인지 납득하실 때까지 풀어드립니다.</p>
+      </div>
+      <div class="value reveal" data-delay="160">
+        <div class="value__n">03</div>
+        <h3>맞춤 디자인</h3>
+        <p>먼저 충분히 묻고 살핍니다. 어떻게 생활하고 무엇을 아끼는지 인터뷰하고 조사해, 그 결에 꼭 맞는 디자인과 견적을 섬세하게 제안합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 — 작업 방식 -->
+  <section class="process wrap wrap--wide">
+    <div class="sec-no reveal"><span class="n">03</span><span class="t">작업 방식</span></div>
+    <div class="process__head reveal">
+      <h2>상담에서 인도까지</h2>
+      <span class="eyebrow">Process — 6 Steps</span>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step__n">01</div>
+        <div class="step__t">상담 &amp; 인터뷰</div>
+        <div class="step__d">어떻게 생활하고 무엇을 아끼는지 충분히 묻고 들으며 방향을 함께 찾습니다.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step__n">02</div>
+        <div class="step__t">디자인 상담 &amp; 견적</div>
+        <div class="step__d">생활의 결에 맞춘 디자인 방향을 제안하고, 그에 따른 예산을 가늠해 드립니다.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step__n">03</div>
+        <div class="step__t">현장 실측</div>
+        <div class="step__d">직접 현장을 실측해 구조와 동선, 설비 상태를 꼼꼼히 확인합니다.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step__n">04</div>
+        <div class="step__t">상세 디자인 리뷰 &amp; 상세 견적</div>
+        <div class="step__d">평면과 3D, 재료로 완성될 공간을 구체화하고 항목별 상세 견적으로 확정합니다.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step__n">05</div>
+        <div class="step__t">착공 &amp; 시공 &amp; 매일 리포트</div>
+        <div class="step__d">자체 장비와 시공팀으로 진행하며, 작업한 날마다 진행 상황과 다음 계획을 공유합니다.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step__n">06</div>
+        <div class="step__t">마감 &amp; 인도</div>
+        <div class="step__d">가구·스타일링까지 마치고, 하자보증이행증권과 함께 공간을 인도합니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 — 믿을 수 있는 이유 -->
+  <section class="trust wrap wrap--wide">
+    <div class="sec-no reveal"><span class="n">04</span><span class="t">신뢰</span></div>
+    <div class="trust__head reveal">
+      <h2>약속을 지키는 방식</h2>
+      <span class="eyebrow">How we work</span>
+    </div>
+    <p class="trust__lede reveal"><strong>합리적인 가격으로 하이엔드 수준의 디자인과 시공을.</strong> 이 약속을 지키기 위해 저희는 이렇게 일합니다.</p>
+    <div class="trust__grid">
+      <div class="trust__item reveal">
+        <h3>직접 시공, 직접 관리</h3>
+        <p>철거 장비를 자체 보유하고 외주 없이 현장을 직접 관리합니다. 철거·목공·타일, 중심이 되는 공정을 흔들림 없이 잡습니다.</p>
+      </div>
+      <div class="trust__item reveal" data-delay="60">
+        <h3>매일, 투명하게</h3>
+        <p>작업하는 날마다 진행 상황과 결과, 다음 날 계획을 공유합니다. 궁금한 점은 언제든 편하게 물어보실 수 있습니다.</p>
+      </div>
+      <div class="trust__item reveal" data-delay="120">
+        <h3>끝까지 책임</h3>
+        <p>실내건축공사업 면허를 보유한 등록 업체입니다. 영업배상·생산물 책임보험에 가입하고, 잔금 전 하자보증이행증권을 발행합니다.</p>
+      </div>
+      <div class="trust__item reveal" data-delay="180">
+        <h3>자체 제작, 정교한 마감</h3>
+        <p>자체 생산공장에서 제작 가구를 직접 만듭니다. Festool 등 최고급 목공 장비와 검증된 시공 기술로 디테일 하나까지 완성도 높게 마무리합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 — 오시는 길 -->
+  <section class="loc wrap wrap--wide">
+    <div class="sec-no reveal"><span class="n">05</span><span class="t">오시는 길</span></div>
+    <div class="loc__grid">
+      <div class="loc__map reveal has-img">
+        <img src="mq6q1lqs-image.png" alt="teli teri 스튜디오 약도 — 가락시장역과 문정역 사이, 송파대로222">
+        <a href="https://kko.to/gIyx1omcpV" target="_blank" rel="noopener" aria-label="카카오맵에서 위치 보기"></a>
+      </div>
+      <div class="loc__info reveal" data-delay="100">
+        <h2>서울시 송파구<br>송파대로 222</h2>
+        <dl>
+          <div>
+            <dt>지하철</dt>
+            <dd>3호선·8호선 가락시장역과 문정역 사이에 있습니다.</dd>
+          </div>
+          <div>
+            <dt>버스</dt>
+            <dd>문정 로데오거리 정류장이 가깝고, 문정 1동 주민센터에서 내려 조금 걸어오셔도 됩니다.</dd>
+          </div>
+          <div>
+            <dt>자가용</dt>
+            <dd>차량으로 오실 때는 건물 뒤편 외부 주차장을 이용하실 수 있습니다.</dd>
+          </div>
+        </dl>
+        <div class="loc__maps reveal" data-delay="160">
+          <a class="link-arrow map-link" href="https://kko.to/gIyx1omcpV" target="_blank" rel="noopener">
+            <span class="dot"></span>카카오맵에서 보기<span class="arrow">→</span>
+          </a>
+          <a class="link-arrow map-link" href="https://naver.me/FJOsMZCs" target="_blank" rel="noopener">
+            <span class="dot"></span>네이버 지도에서 보기<span class="arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap wrap--wide">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <div class="serif">teli teri</div>
+        <p>Intelligence of Interior Design. 빛과 여백으로, 삶에 어울리는 공간을 짓는 인테리어 스튜디오입니다.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="consulting.html">Consulting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="consulting.html">상담 신청</a></li>
+          <li><a class="foot-yt" href="https://www.youtube.com/@designerjinsun" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" style="vertical-align:-2px;margin-right:7px"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" fill="currentColor"></path></svg>YouTube · @designerjinsun</a></li>
+          <li><a href="https://www.teliteri.com" target="_blank" rel="noopener">teliteri.com</a></li>
+          <li><a href="about.html">예약제 방문 상담</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year="">2026</span> teli teri — operated by Rendersol.</span>
+      <span>Seoul, Korea</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+
+
+</body></html>

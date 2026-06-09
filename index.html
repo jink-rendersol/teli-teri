@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>teli teri — 공간을 이해하는 인테리어</title>
+<meta name="description" content="teli teri는 주거와 상업 공간을 조용한 갤러리처럼 짓는 인테리어 스튜디오입니다." />
+<link rel="stylesheet" href="css/site.css" />
+<style>
+/* ===== Home — 한 장씩 넘기는 풀스크린 미술관 덱 ===== */
+
+/* 덱 컨테이너: 자체 스크롤 + 세로 스냅 */
+.home-deck {
+  position: relative;
+  height: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.home-deck::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.panel {
+  position: relative;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: calc(100dvh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(36px, 7vh, 88px);
+}
+
+/* 1) full-bleed cover */
+.panel--cover { padding: 0; justify-content: stretch; }
+.cover__media { position: absolute; inset: 0; overflow: hidden; }
+.cover__media .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover__scrim {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to bottom, transparent 58%, color-mix(in oklab, #1a1814 38%, transparent));
+  pointer-events: none;
+}
+.cover__bar {
+  position: relative; z-index: 2;
+  margin-top: auto;
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 24px; flex-wrap: wrap;
+  padding: 0 var(--gutter) clamp(26px, 5vh, 48px);
+  color: #fff;
+}
+.cover__bar .place { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.9; }
+.cover__bar .idx { font-size: 12px; letter-spacing: 0.16em; opacity: 0.66; }
+.cover__hint {
+  position: absolute; z-index: 2; left: 50%; bottom: clamp(20px, 4vh, 36px);
+  transform: translateX(-50%);
+  color: #fff; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0.8; transition: opacity 0.5s;
+}
+.home-deck.is-scrolled .cover__hint { opacity: 0; }
+.cover__hint .ln { width: 1px; height: 30px; background: currentColor; animation: hintLn 2.4s ease-in-out infinite; transform-origin: top; }
+@keyframes hintLn { 0%,100% { transform: scaleY(0.4); opacity: 0.3; } 50% { transform: scaleY(1); opacity: 0.9; } }
+
+/* 2) manifesto — 단 한 줄의 조용한 선언 */
+.manifesto { text-align: center; }
+.manifesto__kicker { display: block; margin-bottom: clamp(28px, 4vh, 48px); }
+.manifesto p {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(24px, 3.4vw, 46px);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  max-width: 20ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+/* 3–5) featured pieces — 한 화면에 한 작품 */
+.piece { width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: var(--gutter); }
+.piece__media .photo { width: 100%; height: clamp(300px, 58vh, 640px); aspect-ratio: auto; background: var(--raise); }
+/* 잘림 방지 — 갤러리 무대처럼 사진 전체를 흰 여백 위에 띄움(세로 안 잘림·스크롤 안 생김) */
+.piece__media .photo > img { object-fit: contain; }
+.piece__cap {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+  gap: 14px 40px; margin-top: clamp(20px, 2.6vh, 30px);
+}
+.piece__title { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -0.01em; line-height: 1.1; }
+.piece__meta { font-size: 12.5px; letter-spacing: 0.1em; color: var(--muted); text-align: right; white-space: nowrap; }
+.piece__note { grid-column: 1 / -1; color: var(--muted); font-size: clamp(14px, 1.2vw, 16px); max-width: 56ch; }
+.piece__more { grid-column: 1 / -1; margin-top: 8px; }
+
+/* inset variant — 세로 이미지로 호흡 변화 */
+.piece--inset { max-width: 920px; }
+.piece--inset .piece__media { max-width: 460px; margin-inline: auto; }
+.piece--inset .piece__media .photo { height: clamp(300px, 52vh, 560px); }
+.piece--inset .piece__cap { max-width: 460px; margin-inline: auto; }
+
+/* 6–8) outro — 전체 작업 · 맺음 · About 랜딩 푸터를 각 한 화면으로 분리 */
+.panel--list .windex { padding-block: 0; border-top: 0; }
+.panel--cta .closing { padding-block: 0; border-top: 0; }
+
+/* footer 패널 — About으로 랜딩하는 큰 초대 + 콜로폰 */
+.panel--foot { padding: 0; justify-content: stretch; }
+.aboutland {
+  flex: 1;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; text-decoration: none; color: var(--fg);
+  padding: clamp(56px, 10vh, 130px) var(--gutter);
+  transition: background 0.6s ease;
+}
+.aboutland:hover { background: color-mix(in oklab, var(--fg) 4%, transparent); }
+.aboutland .eyebrow { margin-bottom: clamp(22px, 3.4vh, 38px); }
+.aboutland h2 {
+  font-family: var(--serif); font-weight: 500;
+  font-size: clamp(30px, 5vw, 66px); line-height: 1.1; letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+.aboutland .link-arrow { margin-top: clamp(26px, 3.8vh, 42px); font-size: 15px; }
+.aboutland:hover .arrow { transform: translateX(5px); }
+.aboutland__colophon {
+  flex: 0 0 auto;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: clamp(20px, 3vh, 32px) var(--gutter);
+  border-top: 1px solid var(--hairline);
+  color: var(--faint); font-size: 12px; letter-spacing: 0.04em;
+}
+
+/* index — 전시 체크리스트 */
+.windex { padding-bottom: clamp(48px, 7vw, 96px); }
+.windex__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: clamp(24px, 3.5vw, 40px); }
+.windex__head h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.4vw, 32px); letter-spacing: -0.01em; }
+.windex__list { border-top: 1px solid var(--hairline); }
+.windex__row {
+  display: grid; grid-template-columns: 44px 1.4fr 1fr 0.7fr 24px;
+  align-items: baseline; gap: 16px;
+  padding-block: clamp(16px, 1.9vw, 24px);
+  border-bottom: 1px solid var(--hairline);
+  transition: transform 0.35s cubic-bezier(.22,.61,.21,1), color 0.3s;
+  color: var(--fg);
+}
+/* indent을 transform으로 처리 — padding은 border-box에서 트랙 폭을 줄여
+   이름 줄바꿈→행 높이 변화→중앙정렬 패널 전체가 밀리는 reflow를 일으킴 */
+.windex__row:hover { transform: translateX(12px); }
+.windex__row .n { font-size: 12px; color: var(--faint); letter-spacing: 0.04em; }
+.windex__row .nm { font-family: var(--serif); font-weight: 500; font-size: clamp(17px, 1.7vw, 22px); }
+.windex__row .ty { font-size: 13px; color: var(--muted); }
+.windex__row .yr { font-size: 13px; color: var(--faint); letter-spacing: 0.06em; }
+.windex__row .ar { text-align: right; color: var(--faint); transition: transform 0.3s; }
+.windex__row:hover .ar { transform: translateX(4px); color: var(--fg); }
+
+/* closing */
+.closing { padding-block: clamp(56px, 9vw, 120px); }
+.closing__inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: end; }
+.closing h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.16; letter-spacing: -0.02em; max-width: 16ch; }
+.closing__side { justify-self: end; text-align: right; }
+.closing__side .ln { display: block; color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 15px 26px;
+  background: var(--fg); color: var(--bg);
+  font-size: 15px; letter-spacing: 0.01em;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: gap .3s ease, background .3s ease, transform .3s ease;
+}
+.cta-btn:hover { gap: 18px; background: var(--accent); transform: translateY(-1px); }
+.cta-btn__arrow { transition: transform .3s ease; }
+.cta-btn:hover .cta-btn__arrow { transform: translateX(3px); }
+
+/* side dot navigation (JS가 생성) */
+.deck-nav {
+  position: fixed;
+  right: clamp(14px, 2vw, 26px);
+  top: calc(var(--nav-h) + (100dvh - var(--nav-h)) / 2);
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex; flex-direction: column; gap: 16px; align-items: flex-end;
+}
+.deck-nav button {
+  position: relative;
+  width: 9px; height: 9px; padding: 0;
+  border: 1px solid var(--faint); border-radius: 50%;
+  background: transparent; cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.deck-nav button:hover { border-color: var(--fg); }
+.deck-nav button.is-on { background: var(--fg); border-color: var(--fg); transform: scale(1.25); }
+.deck-nav__lab {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%) translateX(6px);
+  white-space: nowrap; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+}
+.deck-nav button:hover .deck-nav__lab,
+.deck-nav button.is-on .deck-nav__lab { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+@media (max-width: 860px) {
+  /* 모바일: 패널 하나가 항상 한 화면에 들어오도록 이미지·패딩을 낮춰 내부 스크롤(스냅 깨짐) 방지 */
+  .panel { padding-block: clamp(20px, 3.4vh, 52px); }
+  .piece__media .photo { height: clamp(240px, 42vh, 440px); }
+  .piece--inset .piece__media .photo { height: clamp(260px, 46vh, 480px); }
+  .piece__cap { grid-template-columns: 1fr; gap: 8px; margin-top: clamp(14px, 2vh, 22px); }
+  .piece__meta { text-align: left; }
+  .piece--inset .piece__media, .piece--inset .piece__cap { max-width: 100%; }
+  .windex__row { grid-template-columns: 32px 1fr auto; }
+  .windex__row .ty, .windex__row .ar { display: none; }
+  /* 터치 기기: 탭 시 고착되는 호버 모션이 레이아웃을 밀어내는 것 방지 */
+  .windex__row:hover { transform: none; }
+  .windex__row:hover .ar { transform: none; }
+  .aboutland:hover { background: transparent; }
+  .aboutland:hover .arrow { transform: none; }
+  .deck-nav button:hover .deck-nav__lab { opacity: 0; }
+  .closing__inner { grid-template-columns: 1fr; gap: 28px; align-items: start; }
+  .closing__side { justify-self: start; text-align: left; }
+  .deck-nav { display: none; }
+  /* 좁은 폭에선 커버 바 텍스트와 가운데 "Scroll" 힌트가 겹쳐 — 터치 환경이라 힌트는 숨김 */
+  .cover__hint { display: none; }
+  .cover__bar { padding-bottom: clamp(20px, 4vh, 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-deck { scroll-snap-type: none; scroll-behavior: auto; }
+  .cover__hint .ln { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="brand">teli teri<small>Interior Design</small></a>
+    <nav class="nav__links" aria-label="주 메뉴">
+      <a href="index.html" class="is-active">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="about.html">About</a>
+      <a href="consulting.html" class="nav__cta">Consulting</a>
+    </nav>
+    <button class="nav__burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="home-deck">
+
+  <!-- 01 · COVER -->
+  <section class="panel panel--cover" data-nav="Cover">
+    <div class="cover__media">
+      <div class="photo has-img" data-label="Hannam Residence — Living, 2024"><img src="photo-05.png" alt="한남 레지던스 거실 — 따뜻한 화이트 톤과 코브 조명의 거실 전경" /></div>
+      <div class="cover__scrim"></div>
+    </div>
+    <div class="cover__bar">
+      <span class="place">teli teri — Interior Studio, Seoul</span>
+      <span class="idx">Selected Works · 2026</span>
+    </div>
+    <div class="cover__hint"><span>Scroll</span><span class="ln"></span></div>
+  </section>
+
+  <!-- 02 · MANIFESTO -->
+  <section class="panel manifesto wrap" data-nav="Statement">
+    <span class="eyebrow manifesto__kicker reveal">Intelligence of Interior Design</span>
+    <p class="reveal" data-delay="80">공간을 꾸미기 전에,<br>삶을 읽습니다.</p>
+  </section>
+
+  <!-- 03 · PIECE 01 -->
+  <section class="panel" data-nav="한남 레지던스">
+    <article class="piece reveal">
+      <div class="piece__media">
+        <div class="photo has-img" data-label="Hannam Residence"><img src="photo-01.png" alt="한남 레지던스 — 소파와 식물이 놓인 여백 중심의 거실" /></div>
+      </div>
+      <div class="piece__cap">
+        <h2 class="piece__title">한남 레지던스</h2>
+        <span class="piece__meta">Residence · 한남동 · 198㎡ · 2024</span>
+        <p class="piece__note">창의 깊이를 다시 그리고 바닥과 벽을 하나의 톤으로 이었습니다. 가구를 줄여 빛이 머물 자리를 남겼습니다.</p>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 04 · PIECE 02 (inset) -->
+  <section class="panel" data-nav="성수 아틀리에">
+    <article class="piece piece--inset reveal">
+      <div class="piece__media">
+        <div class="photo has-img" data-label="Seongsu Atelier Cafe"><img src="photo-03.png" alt="성수 아틀리에 카페 — 코브 조명이 흐르는 정적인 복도" /></div>
+      </div>
+      <div class="piece__cap">
+        <h2 class="piece__title">성수 아틀리에 카페</h2>
+        <span class="piece__meta">Cafe · 성수동 · 132㎡ · 2023</span>
+        <p class="piece__note">노출 콘크리트와 따뜻한 오크, 작은 황동의 디테일. 마감을 덜어 재료 본연의 질감이 손님을 맞이합니다.</p>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 05 · PIECE 03 -->
+  <section class="panel" data-nav="삼청 갤러리 오피스">
+    <article class="piece reveal">
+      <div class="piece__media">
+        <div class="photo has-img" data-label="Samcheong Gallery Office"><img src="photo-02.png" alt="삼청 갤러리 오피스 — 우드 파티션과 바 테이블이 있는 업무 공간" /></div>
+      </div>
+      <div class="piece__cap">
+        <h2 class="piece__title">삼청 갤러리 오피스</h2>
+        <span class="piece__meta">Office · 삼청동 · 240㎡ · 2024</span>
+        <p class="piece__note">업무 공간을 전시처럼 다뤘습니다. 시선이 멈추는 지점마다 여백을 두어 집중과 환기가 교차합니다.</p>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 06 · OUTRO (index + closing + footer) -->
+  <!-- 6) 전체 작업 -->
+  <section class="panel panel--list" data-nav="Index">
+    <section class="windex wrap wrap--wide">
+      <div class="windex__head">
+        <h2>전체 작업</h2>
+        <a href="gallery.html" class="link-arrow">갤러리로 <span class="arrow">→</span></a>
+      </div>
+      <div class="windex__list">
+        <a href="gallery.html" class="windex__row reveal">
+          <span class="n">04</span><span class="nm">평창동 주택</span><span class="ty">Residence · 복층</span><span class="yr">2023</span><span class="ar">→</span>
+        </a>
+        <a href="gallery.html" class="windex__row reveal">
+          <span class="n">05</span><span class="nm">연남 책방</span><span class="ty">Retail · 서점</span><span class="yr">2022</span><span class="ar">→</span>
+        </a>
+        <a href="gallery.html" class="windex__row reveal">
+          <span class="n">06</span><span class="nm">북촌 스테이</span><span class="ty">Hospitality · 한옥</span><span class="yr">2023</span><span class="ar">→</span>
+        </a>
+        <a href="gallery.html" class="windex__row reveal">
+          <span class="n">07</span><span class="nm">반포 아파트</span><span class="ty">Residence · 아파트</span><span class="yr">2022</span><span class="ar">→</span>
+        </a>
+      </div>
+    </section>
+  </section>
+
+  <!-- 7) 맺음 CTA -->
+  <section class="panel panel--cta" data-nav="상담">
+    <section class="closing wrap wrap--wide">
+      <div class="closing__inner">
+        <h2 class="reveal">당신의 공간을 함께 그려볼까요.</h2>
+        <div class="closing__side reveal">
+          <span class="ln">도면 한 장, 사진 한 컷이면 충분합니다.</span>
+          <a href="consulting.html" class="cta-btn">상담 신청<span class="cta-btn__arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- 8) About 랜딩 -->
+  <section class="panel panel--foot" data-nav="Studio">
+    <a class="aboutland reveal" href="about.html">
+      <span class="eyebrow">About the Studio</span>
+      <h2>우리가 공간을<br>대하는 방식</h2>
+      <span class="link-arrow">회사 소개 보기 <span class="arrow">→</span></span>
+    </a>
+    <div class="aboutland__colophon">
+      <span>© <span data-year>2026</span> teli teri — operated by Rendersol.</span>
+      <span>Seoul, Korea</span>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/site.js"></script>
+</body>
+</html>

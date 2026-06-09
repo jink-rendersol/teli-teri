@@ -1,0 +1,11 @@
+# 고객 설계 시안 PDF — 기밀, 공개 배포 금지
+*.pdf
+
+# Open Design 내부 메타데이터 사이드카
+*.artifact.json
+
+# 옛 버전(현재 사이트는 index.html 사용)
+teliteri-home.html
+
+# 시스템 파일
+.DS_Store

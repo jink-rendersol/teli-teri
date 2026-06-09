@@ -1,0 +1,18 @@
+# 고객 설계 시안 PDF — 기밀
+*.pdf
+
+# Open Design 내부 메타데이터 / 배포 캐시
+*.artifact.json
+.vercel
+
+# 사이트에서 쓰지 않는 참고 이미지 (첨부 원본)
+mq6qngya-image.png
+mq6qzg19-image.png
+mq6r6ubj-*.png
+mq6r72bu-image.png
+
+# 내부 제안서 (사이트 배포물 아님)
+proposal.html
+
+# 시스템 파일
+.DS_Store

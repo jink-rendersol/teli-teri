@@ -1,0 +1,406 @@
+/* Teli teri — 공유 인터랙션 (내비 + 스크롤 리빌) */
+(function () {
+  'use strict';
+
+  /* ---- mobile nav toggle ---- */
+  function initNav() {
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    var burger = nav.querySelector('.nav__burger');
+    if (!burger) return;
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+    // close on link tap (mobile)
+    nav.querySelectorAll('.nav__links a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('is-open');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  /* ---- scroll reveal ---- */
+  function initReveal() {
+    var els = document.querySelectorAll('.reveal');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          var delay = e.target.getAttribute('data-delay') || 0;
+          e.target.style.transitionDelay = delay + 'ms';
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---- gallery filter (gallery list page) ---- */
+  function initFilter() {
+    var bar = document.querySelector('[data-filter-bar]');
+    if (!bar) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-cat]'))
+      .filter(function (it) { return !bar.contains(it); });
+    var countEl = document.querySelector('[data-filter-count]');
+    function apply(cat) {
+      var shown = 0;
+      items.forEach(function (it) {
+        var match = cat === 'all' || it.getAttribute('data-cat') === cat;
+        it.style.display = match ? '' : 'none';
+        if (match) shown++;
+      });
+      if (countEl) countEl.textContent = ('0' + shown).slice(-2);
+      document.dispatchEvent(new CustomEvent('tt:filter', { detail: { cat: cat } }));
+    }
+    bar.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        bar.querySelectorAll('button').forEach(function (x) { x.classList.remove('is-active'); });
+        b.classList.add('is-active');
+        apply(b.getAttribute('data-cat'));
+      });
+    });
+  }
+
+  /* ---- gallery index (전시 도록 — 2단: 목록 ↔ 미리보기) ---- */
+  function initGalleryIndex() {
+    var idx = document.querySelector('[data-gindex]');
+    if (!idx) return;
+    var view = idx.querySelector('[data-gi-view]');
+    var rows = Array.prototype.slice.call(idx.querySelectorAll('[data-gi-row]'));
+    if (!view || !rows.length) return;
+
+    var capT = view.querySelector('[data-gi-capt]');
+    var capN = view.querySelector('[data-gi-capn]');
+
+    // 각 행 이미지를 미리보기 스택으로 복제 (onerror 폴백 속성까지 보존)
+    var shots = rows.map(function (row) {
+      var img = row.querySelector('img');
+      var shot = document.createElement('div');
+      shot.className = 'gi__shot';
+      if (img) shot.appendChild(img.cloneNode(true));
+      view.querySelector('[data-gi-stage]').appendChild(shot);
+      return shot;
+    });
+
+    var active = -1;
+    function activate(n) {
+      if (n < 0 || n === active) return;
+      active = n;
+      idx.classList.add('has-active');
+      shots.forEach(function (s, k) { s.classList.toggle('is-on', k === n); });
+      rows.forEach(function (r, k) { r.classList.toggle('is-active', k === n); });
+      var row = rows[n];
+      if (capT) capT.textContent = row.getAttribute('data-title') || '';
+      if (capN) capN.textContent = 'Pl. ' + (row.getAttribute('data-no') || '');
+    }
+    rows.forEach(function (row, n) {
+      row.addEventListener('mouseenter', function () { activate(n); });
+      row.addEventListener('focus', function () { activate(n); });
+    });
+
+    function firstVisible() {
+      for (var k = 0; k < rows.length; k++) {
+        if (rows[k].offsetParent !== null) return k;
+      }
+      return 0;
+    }
+    function reset() { active = -1; activate(firstVisible()); }
+    reset();
+    document.addEventListener('tt:filter', reset);
+  }
+
+  /* ---- gallery detail lightbox ---- */
+  function initLightbox() {
+    var thumbs = document.querySelectorAll('[data-lightbox]');
+    if (!thumbs.length) return;
+    var box = document.createElement('div');
+    box.className = 'lightbox';
+    box.innerHTML = '<button class="lightbox__close" aria-label="닫기">✕</button><div class="lightbox__stage"></div>';
+    document.body.appendChild(box);
+    var stage = box.querySelector('.lightbox__stage');
+    function open(node) {
+      var clone = node.cloneNode(true);
+      clone.classList.add('lightbox__photo');
+      stage.innerHTML = '';
+      stage.appendChild(clone);
+      box.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+    function close() { box.classList.remove('is-open'); document.body.style.overflow = ''; }
+    thumbs.forEach(function (t) { t.addEventListener('click', function () { open(t); }); });
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.classList.contains('lightbox__close')) close();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  /* ---- consulting form ---- */
+  function initForm() {
+    var form = document.querySelector('[data-consult-form]');
+    if (!form) return;
+    var steps = Array.prototype.slice.call(form.querySelectorAll('[data-step]'));
+    var dots = Array.prototype.slice.call(document.querySelectorAll('[data-step-dot]'));
+    var done = form.querySelector('[data-consult-done]');
+    var prevBtn = form.querySelector('[data-prev]');
+    var nextBtn = form.querySelector('[data-next]');
+    var submitBtn = form.querySelector('[type="submit"]');
+    var cur = 0;
+    function show(i) {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach(function (s, n) { s.hidden = n !== cur; });
+      dots.forEach(function (d, n) {
+        d.classList.toggle('is-active', n === cur);
+        d.classList.toggle('is-done', n < cur);
+      });
+      var isLast = cur === steps.length - 1;
+      if (prevBtn) prevBtn.style.visibility = cur === 0 ? 'hidden' : 'visible';
+      if (nextBtn) { nextBtn.hidden = isLast; nextBtn.style.display = isLast ? 'none' : ''; }
+      if (submitBtn) { submitBtn.hidden = !isLast; submitBtn.style.display = isLast ? '' : 'none'; }
+    }
+    form.querySelectorAll('[data-next]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        // simple required-field check within current step
+        var bad = false;
+        steps[cur].querySelectorAll('[required]').forEach(function (f) {
+          if (!f.value.trim()) { f.classList.add('is-bad'); bad = true; }
+          else f.classList.remove('is-bad');
+        });
+        if (bad) return;
+        show(cur + 1);
+      });
+    });
+    form.querySelectorAll('[data-prev]').forEach(function (b) {
+      b.addEventListener('click', function () { show(cur - 1); });
+    });
+    // budget / type chips
+    form.querySelectorAll('[data-chip-group]').forEach(function (group) {
+      group.addEventListener('click', function (e) {
+        var chip = e.target.closest('.chip');
+        if (!chip) return;
+        if (group.hasAttribute('data-multi')) {
+          chip.classList.toggle('is-on');
+        } else {
+          group.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('is-on'); });
+          chip.classList.add('is-on');
+        }
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = false;
+      steps[cur].querySelectorAll('[required]').forEach(function (f) {
+        if (!f.value.trim()) { f.classList.add('is-bad'); bad = true; }
+        else f.classList.remove('is-bad');
+      });
+      if (bad) return;
+      form.querySelector('[data-form-body]').hidden = true;
+      if (done) done.hidden = false;
+      window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+    });
+    show(0);
+  }
+
+  /* ---- home — 한 장씩 넘기는 풀스크린 덱 ---- */
+  function initHomeDeck() {
+    var deck = document.querySelector('.home-deck');
+    if (!deck) return;
+    var panels = Array.prototype.slice.call(deck.querySelectorAll('.panel'));
+    if (panels.length < 2) return;
+    var cur = 0;
+
+    // side dot navigation
+    var nav = document.createElement('div');
+    nav.className = 'deck-nav';
+    panels.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', (i + 1) + ' / ' + panels.length);
+      var lab = p.getAttribute('data-nav') || '';
+      if (lab) { var s = document.createElement('span'); s.className = 'deck-nav__lab'; s.textContent = lab; b.appendChild(s); }
+      b.addEventListener('click', function () { goTo(i); });
+      nav.appendChild(b);
+    });
+    deck.appendChild(nav);
+    var dots = Array.prototype.slice.call(nav.children);
+
+    function goTo(i) {
+      i = Math.max(0, Math.min(panels.length - 1, i));
+      deck.scrollTo({ top: panels[i].offsetTop, behavior: 'smooth' });
+    }
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { goTo(i); }); });
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            cur = panels.indexOf(e.target);
+            dots.forEach(function (d, n) { d.classList.toggle('is-on', n === cur); });
+            deck.classList.toggle('is-scrolled', cur > 0);
+          }
+        });
+      }, { root: deck, threshold: 0.55 });
+      panels.forEach(function (p) { io.observe(p); });
+    } else { dots[0].classList.add('is-on'); }
+
+    document.addEventListener('keydown', function (e) {
+      if (!deck.isConnected) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(cur + 1); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(cur - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); goTo(panels.length - 1); }
+    });
+  }
+
+  /* ---- consulting — Typeform형 한 질문씩 흐름 ---- */
+  function initTypeform() {
+    var root = document.querySelector('[data-tf]');
+    if (!root) return;
+    var view = root.querySelector('.tf__viewport');
+    var track = root.querySelector('[data-tf-track]');
+    var qs = Array.prototype.slice.call(track.querySelectorAll('[data-q]'));
+    var bar = root.querySelector('[data-tf-bar]');
+    var curEl = root.querySelector('[data-tf-cur]');
+    var totEl = root.querySelector('[data-tf-total]');
+    var content = qs.filter(function (q) { return !q.hasAttribute('data-done') && !q.hasAttribute('data-intro'); });
+    if (totEl) totEl.textContent = content.length;
+    var i = 0;
+
+    function ph() { return view.clientHeight; }
+    function layout() { qs.forEach(function (q) { q.style.height = ph() + 'px'; }); move(); }
+    function move() {
+      track.style.transform = 'translateY(' + (-i * ph()) + 'px)';
+      qs.forEach(function (q, n) { q.classList.toggle('is-active', n === i); });
+      var q = qs[i];
+      var ci = content.indexOf(q);
+      var chrome = ci > -1;
+      root.classList.toggle('is-chrome-off', !chrome);
+      root.classList.toggle('is-done', q.hasAttribute('data-done'));
+      if (chrome) {
+        if (curEl) curEl.textContent = ci + 1;
+        if (bar) bar.style.width = (content.length > 1 ? (ci / (content.length - 1) * 100) : 100) + '%';
+      } else if (q.hasAttribute('data-done') && bar) { bar.style.width = '100%'; }
+      var inp = q.querySelector('input, textarea');
+      if (inp) setTimeout(function () { try { inp.focus(); } catch (_) {} }, 440);
+    }
+    function warn(q, on) {
+      var w = q.querySelector('[data-warn]');
+      if (!w) return;
+      if (on) { w.hidden = false; requestAnimationFrame(function () { w.classList.add('is-in'); }); }
+      else { w.classList.remove('is-in'); w.hidden = true; }
+    }
+    function flag(q, inp, showWarn) {
+      q.classList.add('shake');
+      if (inp) inp.classList.add('is-bad');
+      setTimeout(function () { q.classList.remove('shake'); }, 460);
+      if (showWarn) warn(q, true);
+    }
+    function validPhone(v) {
+      return /^01[016789]-\d{3,4}-\d{4}$/.test(v)                          // 휴대폰
+        || /^02-\d{3,4}-\d{4}$/.test(v)                                    // 서울
+        || /^0(3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)-\d{3,4}-\d{4}$/.test(v);    // 지역 · 인터넷전화
+    }
+    function validDate(v) {
+      var m = v.match(/^(\d{4})\s*\.\s*(\d{2})\s*\.\s*(\d{2})$/);
+      if (!m) return false;
+      var y = +m[1], mo = +m[2], d = +m[3];
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+      var dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return false; // 존재하지 않는 날짜 (예: 2.30)
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      if (dt < today) return false;                                        // 과거 날짜
+      var max = new Date(today.getFullYear() + 5, today.getMonth(), today.getDate());
+      if (dt > max) return false;                                          // 5년 이후 — 비현실적
+      return true;
+    }
+    function valid(q) {
+      var t = q.getAttribute('data-type');
+      var required = q.hasAttribute('data-required');
+      if (t === 'single' || t === 'multi') { return q.querySelectorAll('.tf__opt.is-on').length > 0 || (required ? (flag(q), false) : true); }
+      var inp = q.querySelector('input, textarea');
+      if (!inp) return true;
+      var v = inp.value.trim();
+      if (!v) { if (!required) { inp.classList.remove('is-bad'); warn(q, false); return true; } flag(q, inp); return false; }
+      if (t === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { flag(q, inp, true); return false; }
+      if (t === 'tel' && !validPhone(v)) { flag(q, inp, true); return false; }
+      if (t === 'date' && !validDate(v)) { flag(q, inp, true); return false; }
+      inp.classList.remove('is-bad');
+      warn(q, false);
+      return true;
+    }
+    function next() { if (!valid(qs[i])) return; if (i < qs.length - 1) { i++; move(); } }
+    function prev() { if (i > 0) { i--; move(); } }
+
+    track.querySelectorAll('[data-chip-group]').forEach(function (group) {
+      var multi = group.hasAttribute('data-multi');
+      group.addEventListener('click', function (e) {
+        var opt = e.target.closest('.tf__opt');
+        if (!opt) return;
+        if (multi) { opt.classList.toggle('is-on'); }
+        else {
+          group.querySelectorAll('.tf__opt').forEach(function (c) { c.classList.remove('is-on'); });
+          opt.classList.add('is-on');
+          var q = opt.closest('[data-q]');
+          setTimeout(function () { if (qs.indexOf(q) === i) next(); }, 300);
+        }
+      });
+    });
+    track.querySelectorAll('[data-ok]').forEach(function (b) { b.addEventListener('click', next); });
+
+    // 선택 항목: 비어 있으면 '건너뛰기', 입력하면 '확인'으로 CTA 라벨 전환
+    track.querySelectorAll('[data-ok][data-optional]').forEach(function (b) {
+      var q = b.closest('[data-q]');
+      var inp = q && q.querySelector('input, textarea');
+      var lab = b.querySelector('[data-ok-label]');
+      if (!inp || !lab) return;
+      function sync() {
+        var filled = inp.type === 'file' ? (inp.files && inp.files.length) : inp.value.trim();
+        lab.textContent = filled ? '확인' : '건너뛰기';
+      }
+      inp.addEventListener('input', sync);
+      inp.addEventListener('change', sync);
+      sync();
+    });
+    var up = root.querySelector('[data-tf-up]');
+    var dn = root.querySelector('[data-tf-down]');
+    if (up) up.addEventListener('click', prev);
+    if (dn) dn.addEventListener('click', next);
+
+    document.addEventListener('keydown', function (e) {
+      if (!root.isConnected) return;
+      var inTa = e.target && e.target.tagName === 'TEXTAREA';
+      if (e.key === 'Enter') { if (inTa && e.shiftKey) return; e.preventDefault(); next(); }
+      else if (e.key === 'ArrowDown' || e.key === 'PageDown') { if (inTa) return; e.preventDefault(); next(); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { if (inTa) return; e.preventDefault(); prev(); }
+      else if (/^[a-jA-J]$/.test(e.key)) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        var opts = qs[i].querySelectorAll('.tf__opt');
+        var idx = 'abcdefghij'.indexOf(e.key.toLowerCase());
+        if (idx > -1 && opts[idx]) opts[idx].click();
+      }
+    });
+
+    window.addEventListener('resize', layout);
+    layout();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initNav();
+    initReveal();
+    initFilter();
+    initGalleryIndex();
+    initLightbox();
+    initForm();
+    initHomeDeck();
+    initTypeform();
+  });
+})();

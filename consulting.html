@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Consulting — teli teri</title>
+<meta name="description" content="teli teri에 공간 상담을 신청하세요. 한 번에 하나씩, 편하게 답하면 방향을 먼저 제안드립니다." />
+<link rel="stylesheet" href="css/site.css" />
+<style>
+/* ===== Consulting — Typeform형 한 질문씩 흐름 ===== */
+.tf {
+  position: relative;
+  height: calc(100dvh - var(--nav-h));
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* 상단 진행 바 — 헤어라인 한 줄 */
+.tf__progress { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--hairline); z-index: 6; transition: opacity 0.4s; }
+.tf__progress span { display: block; height: 100%; width: 0; background: var(--fg); opacity: 0.5; transition: width 0.7s cubic-bezier(.66,0,.18,1); }
+
+/* 슬라이드 트랙 */
+.tf__viewport { height: 100%; overflow: hidden; }
+.tf__track { transition: transform 0.62s cubic-bezier(.66,0,.18,1); }
+
+.tf__q {
+  display: flex; flex-direction: column; justify-content: center;
+  box-sizing: border-box;
+  max-width: 760px; margin-inline: auto;
+  padding: 0 var(--gutter);
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.tf__q.is-active { opacity: 1; transform: none; }
+
+/* 질문 번호 — 전시 인덱스식, 무채색 라벨 */
+.tf__qnum { display: inline-flex; align-items: center; gap: 10px; color: var(--faint); font-family: var(--sans); font-weight: 500; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 20px; }
+.tf__qnum .ar { font-size: 12px; opacity: 0.55; transform: translateY(-0.5px); }
+.tf__qtitle { font-family: var(--serif); font-weight: 500; font-size: clamp(25px, 3.4vw, 44px); line-height: 1.2; letter-spacing: -0.02em; }
+.tf__qhelp { color: var(--muted); margin-top: 14px; font-size: clamp(14px, 1.3vw, 16px); }
+.tf__field { margin-top: clamp(26px, 4vh, 44px); }
+
+/* 텍스트 입력 — 밑줄형, 명조 */
+.tf__input {
+  width: 100%; font-family: var(--serif); font-weight: 400;
+  font-size: clamp(22px, 2.6vw, 32px); color: var(--fg);
+  background: transparent; border: none; border-bottom: 2px solid var(--border);
+  padding: 10px 2px; transition: border-color 0.25s;
+}
+.tf__input::placeholder { color: var(--faint); font-family: var(--sans); font-size: 0.62em; letter-spacing: 0; vertical-align: middle; }
+.tf__input:focus { outline: none; border-color: var(--fg); }
+textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
+.tf__input.is-bad { border-color: var(--accent); }
+
+/* 날짜 — 밑줄형, YYYY.MM.DD 직접 입력 */
+.tf__input--date { max-width: 340px; font-family: var(--sans); font-weight: 400; font-size: clamp(19px, 2.1vw, 26px); color: var(--fg); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.tf__input--date::placeholder { color: var(--faint); font-size: 0.74em; letter-spacing: 0.2em; }
+
+/* 면적 — 숫자 입력 + 단위 선택 조합 */
+.tf__measure { display: flex; align-items: flex-end; gap: 20px; max-width: 420px; }
+.tf__measure .tf__input--num { flex: 1; min-width: 0; }
+.tf__input--num { -moz-appearance: textfield; }
+.tf__input--num::-webkit-outer-spin-button,
+.tf__input--num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tf__unit {
+  flex: 0 0 auto; font-family: var(--serif); font-weight: 400;
+  font-size: clamp(20px, 2.3vw, 28px); color: var(--fg);
+  background: transparent; border: none; border-bottom: 2px solid var(--border);
+  padding: 10px 28px 10px 4px; cursor: pointer; transition: border-color 0.25s;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.4'/></svg>");
+  background-repeat: no-repeat; background-position: right 4px center;
+}
+.tf__unit:focus { outline: none; border-color: var(--fg); }
+.tf__unit:hover { border-color: var(--muted); }
+
+/* 도면 첨부 — 조용한 알약 + 파일명 */
+.tf__file { display: inline-flex; align-items: center; gap: 18px; cursor: pointer; flex-wrap: wrap; }
+.tf__file-btn { font-family: var(--sans); font-size: 15px; color: var(--fg); border: 1px solid var(--border); border-radius: 999px; padding: 12px 26px; transition: border-color 0.25s, background 0.25s; }
+.tf__file:hover .tf__file-btn { border-color: var(--fg); }
+.tf__file-name { font-size: 14px; color: var(--faint); transition: color 0.25s; }
+.tf__file.has-file .tf__file-name { color: var(--fg); }
+
+/* 선택지 — 갤러리 인덱스식 헤어라인 행 (박스·알파벳 배지 없음) */
+.tf__opts { display: grid; gap: 0; max-width: 600px; border-top: 1px solid var(--hairline); }
+.tf__opt {
+  display: flex; align-items: center; gap: 18px; text-align: left;
+  font: inherit; font-size: clamp(16px, 1.7vw, 19px); color: var(--muted);
+  background: transparent; border: none; border-bottom: 1px solid var(--hairline);
+  border-radius: 0; padding: 17px 4px; cursor: pointer;
+  transition: color 0.3s ease, padding-left 0.3s cubic-bezier(.66,0,.18,1);
+}
+/* 조용한 점 마커 — 선택 시 잉크로 채워짐 */
+.tf__opt::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  border: 1px solid var(--border);
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.tf__opt:hover { color: var(--fg); padding-left: 12px; }
+.tf__opt:hover::before { border-color: var(--muted); }
+.tf__opt.is-on { color: var(--fg); }
+.tf__opt.is-on::before { background: var(--fg); border-color: var(--fg); }
+/* 복수 선택 그룹은 사각 마커로 구분 */
+[data-multi] .tf__opt::before { border-radius: 2px; }
+
+/* 동의하지 않음 — 조용한 텍스트 버튼 */
+.tf__decline {
+  display: inline-block; margin-top: 14px; padding: 4px 0;
+  background: none; border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; color: var(--faint);
+  letter-spacing: 0.01em; border-bottom: 1px solid transparent;
+  transition: color .25s, border-color .25s;
+}
+.tf__decline:hover { color: var(--muted); border-bottom-color: var(--hairline); }
+/* 거절 / 미동의 시 인라인 경고 — 붉은 표시 */
+:root { --danger: oklch(53% 0.16 25); }
+.tf__declined {
+  margin-top: 18px; max-width: 48ch;
+  padding-top: 16px; border-top: 1px solid color-mix(in oklab, var(--danger) 34%, var(--hairline));
+  font-family: var(--sans); font-size: 14px; line-height: 1.7; color: var(--danger);
+  display: flex; gap: 9px;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.tf__declined::before { content: "⚠"; flex: none; font-size: 14px; line-height: 1.7; }
+.tf__declined.is-in { opacity: 1; transform: none; }
+.tf__declined[hidden] { display: none; }
+
+/* 제출 버튼 — 동의 전엔 비활성 느낌, 동의 후 또렷 */
+.tf__submit { margin-top: clamp(24px, 4vh, 36px); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.tf__submit .btn { background: var(--faint); border-color: var(--faint); opacity: .9; }
+.tf__submit .btn.is-ready { background: var(--fg); border-color: var(--fg); opacity: 1; }
+.tf__submit-hint { font-size: 12.5px; color: var(--faint); transition: color .25s; }
+.tf__submit-hint.is-ready { color: var(--muted); }
+
+/* 개인정보 동의 — 조용한 헤어라인 박스 */
+.tf__consent { margin-top: clamp(24px, 4vh, 38px); max-width: 600px; border-top: 1px solid var(--hairline); padding-top: 20px; }
+.tf__consent p { display: grid; grid-template-columns: 88px 1fr; gap: 16px; padding: 9px 0; font-size: 13px; line-height: 1.6; color: var(--muted); border-bottom: 1px solid color-mix(in oklab, var(--hairline) 60%, transparent); }
+.tf__consent p b { font-weight: 500; color: var(--faint); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; align-self: center; }
+.tf__consent .tf__consent-note { grid-template-columns: 1fr; border-bottom: 0; color: var(--faint); font-size: 12px; padding-top: 14px; }
+@media (max-width: 520px) {
+  .tf__consent p { grid-template-columns: 1fr; gap: 2px; }
+  .tf__consent p b { align-self: start; }
+}
+
+.tf__action { margin-top: clamp(26px, 4vh, 40px); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.tf__hint { font-size: 12.5px; color: var(--faint); }
+.tf__hint kbd {
+  font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0.02em;
+  border: none; border-bottom: 1px solid var(--border); border-radius: 0;
+  padding: 0 1px 1px; background: transparent;
+}
+
+/* intro / done */
+.tf__intro .eyebrow { display: block; margin-bottom: 22px; }
+.tf__done-mark {
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 1px solid var(--accent); color: var(--accent);
+  display: grid; place-items: center; font-size: 28px; margin-bottom: 26px;
+}
+
+/* 하단 카운터 + 위·아래 이동 */
+.tf__foot {
+  position: absolute; right: clamp(16px, 3vw, 34px); bottom: clamp(16px, 3vh, 28px);
+  display: flex; align-items: center; gap: 18px; z-index: 6; transition: opacity 0.4s;
+}
+.tf__count { font-size: 12px; color: var(--faint); letter-spacing: 0.1em; }
+.tf__count i { font-style: normal; opacity: 0.5; margin: 0 2px; }
+.tf__navbtns { display: flex; gap: 14px; }
+.tf__navbtns button {
+  width: auto; height: auto; padding: 4px 2px;
+  border: none; border-radius: 0;
+  background: transparent; color: var(--faint); cursor: pointer;
+  font-size: 16px; line-height: 1; transition: color 0.25s, transform 0.25s;
+}
+.tf__navbtns button:hover { color: var(--fg); }
+.tf__navbtns [data-tf-up]:hover { transform: translateY(-2px); }
+.tf__navbtns [data-tf-down]:hover { transform: translateY(2px); }
+
+.tf.is-chrome-off .tf__progress,
+.tf.is-chrome-off .tf__foot,
+.tf.is-done .tf__progress,
+.tf.is-done .tf__foot { opacity: 0; pointer-events: none; }
+
+/* 흔들림(필수 누락) */
+.tf__q.shake { animation: tfShake 0.44s; }
+@keyframes tfShake { 0%,100% { transform: none; } 20% { transform: translateX(-8px); } 60% { transform: translateX(8px); } 80% { transform: translateX(-4px); } }
+
+@media (max-width: 700px) {
+  .tf__hint { display: none; }
+  .tf__action { gap: 12px; }
+  /* 내용이 화면보다 길면 패널 안에서 스크롤 — 하단 카운터/이동 버튼과 겹치지 않게
+     안전 영역(top: 진행 바, bottom: 푸터)을 확보하고, 넘칠 때만 중앙 정렬을 푼다. */
+  .tf__q {
+    justify-content: safe center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-top: 40px;
+    padding-bottom: 92px;
+  }
+  /* 하단 푸터를 화면 전체 폭으로 — 그 아래로 지나가는 내용을 페이드로 가린다 */
+  .tf__foot {
+    left: 0; right: 0; bottom: 0;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 22px clamp(16px, 5vw, 24px) 16px;
+    background: linear-gradient(to top, var(--bg) 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf__track, .tf__q { transition: none; }
+  .tf__q.shake { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="brand">teli teri<small>Interior Design</small></a>
+    <nav class="nav__links" aria-label="주 메뉴">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="about.html">About</a>
+      <a href="consulting.html" class="nav__cta">Consulting</a>
+    </nav>
+    <button class="nav__burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <section class="tf" data-tf>
+    <div class="tf__progress"><span data-tf-bar></span></div>
+
+    <div class="tf__viewport">
+      <div class="tf__track" data-tf-track>
+
+        <!-- INTRO -->
+        <div class="tf__q tf__intro" data-q data-intro>
+          <span class="eyebrow">Consulting — 상담 신청</span>
+          <h2 class="tf__qtitle">당신의 공간을<br>함께 그려볼까요.</h2>
+          <p class="tf__qhelp">약 1분이면 충분합니다. 한 번에 하나씩, 편하게 답해 주세요.<br>검토 후 영업일 기준 2일 이내에 방향과 예상 일정을 먼저 회신드립니다.</p>
+          <div class="tf__action">
+            <button type="button" class="btn" data-ok>시작하기 <span class="arrow">→</span></button>
+            <span class="tf__hint">또는 <kbd>Enter ↵</kbd></span>
+          </div>
+        </div>
+
+        <!-- 01 주거 형태 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">01 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">어떤 형태의 공간인가요?</h2>
+          <p class="tf__qhelp">하나만 골라주세요 · 선택하면 자동으로 넘어가요.</p>
+          <div class="tf__field">
+            <div class="tf__opts" data-chip-group>
+              <button type="button" class="tf__opt">아파트</button>
+              <button type="button" class="tf__opt">빌라 · 연립</button>
+              <button type="button" class="tf__opt">단독주택</button>
+              <button type="button" class="tf__opt">오피스텔</button>
+              <button type="button" class="tf__opt">상가 · 상업공간</button>
+              <button type="button" class="tf__opt">기타</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 면적 -->
+        <div class="tf__q" data-q data-type="text" data-required>
+          <div class="tf__qnum">02 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">면적은 어느 정도인가요?</h2>
+          <p class="tf__qhelp">숫자를 입력하고 단위를 골라주세요.</p>
+          <div class="tf__field">
+            <div class="tf__measure">
+              <input class="tf__input tf__input--num" type="number" inputmode="decimal" min="1" step="1" placeholder="예) 32" />
+              <select class="tf__unit" aria-label="면적 단위">
+                <option value="평">평</option>
+                <option value="㎡">㎡</option>
+              </select>
+            </div>
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok>확인 <span class="arrow">→</span></button><span class="tf__hint"><kbd>Enter ↵</kbd></span></div>
+        </div>
+
+        <!-- 03 방 갯수 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">03 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">방은 몇 개인가요?</h2>
+          <p class="tf__qhelp">거실·주방을 제외한 방 기준이에요.</p>
+          <div class="tf__field">
+            <div class="tf__opts" data-chip-group>
+              <button type="button" class="tf__opt">원룸 · 오픈형</button>
+              <button type="button" class="tf__opt">1개</button>
+              <button type="button" class="tf__opt">2개</button>
+              <button type="button" class="tf__opt">3개</button>
+              <button type="button" class="tf__opt">4개 이상</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 화장실 수 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">04 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">화장실은 몇 개인가요?</h2>
+          <div class="tf__field">
+            <div class="tf__opts" data-chip-group>
+              <button type="button" class="tf__opt">1개</button>
+              <button type="button" class="tf__opt">2개</button>
+              <button type="button" class="tf__opt">3개 이상</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 상세 주소 -->
+        <div class="tf__q" data-q data-type="text" data-required>
+          <div class="tf__qnum">05 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">공간 주소를 알려주세요.</h2>
+          <p class="tf__qhelp">주소를 알면 기존 평면도를 미리 확인할 수 있어, 실측·일정 안내가 한결 정확해져요. 동·호수까지 적어주시면 좋아요.</p>
+          <div class="tf__field">
+            <input class="tf__input" type="text" placeholder="예) 서울 성동구 …" />
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok>확인 <span class="arrow">→</span></button><span class="tf__hint"><kbd>Enter ↵</kbd></span></div>
+        </div>
+
+        <!-- 06 공사 예산 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">06 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">생각해두신 예산은 어느 정도일까요?</h2>
+          <p class="tf__qhelp">대략적인 범위로 골라주세요 · 선택하면 자동으로 넘어가요.</p>
+          <div class="tf__field">
+            <div class="tf__opts" data-chip-group>
+              <button type="button" class="tf__opt">3천만 원 이하</button>
+              <button type="button" class="tf__opt">3 – 7천만 원</button>
+              <button type="button" class="tf__opt">7천 – 1.5억 원</button>
+              <button type="button" class="tf__opt">1.5억 원 이상</button>
+              <button type="button" class="tf__opt">아직 미정</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 07 공사 시작 예정일 -->
+        <div class="tf__q" data-q data-type="date" data-required>
+          <div class="tf__qnum">07 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">공사는 언제쯤 시작하면 좋을까요?</h2>
+          <p class="tf__qhelp">희망하시는 착공일을 적어주세요. 대략적인 날짜도 괜찮아요.</p>
+          <div class="tf__field">
+            <input class="tf__input tf__input--date" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="YYYY . MM . DD" data-datefmt />
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok>확인 <span class="arrow">→</span></button><span class="tf__hint"><kbd>Enter ↵</kbd></span></div>
+          <p class="tf__declined" data-warn hidden role="alert">착공 예정일을 다시 확인해 주세요. 오늘 이후의 실제 날짜(YYYY.MM.DD)로 입력해 주셔야 다음 단계로 넘어갈 수 있어요.</p>
+        </div>
+
+        <!-- 08 성함 -->
+        <div class="tf__q" data-q data-type="text" data-required>
+          <div class="tf__qnum">08 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">성함을 알려주세요.</h2>
+          <div class="tf__field">
+            <input class="tf__input" type="text" placeholder="이름" />
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok>확인 <span class="arrow">→</span></button><span class="tf__hint"><kbd>Enter ↵</kbd></span></div>
+        </div>
+
+        <!-- 09 전화번호 -->
+        <div class="tf__q" data-q data-type="tel" data-required>
+          <div class="tf__qnum">09 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">연락처를 남겨주세요.</h2>
+          <p class="tf__qhelp">회신은 이 번호로 드립니다.</p>
+          <div class="tf__field">
+            <input class="tf__input" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010 - 0000 - 0000" data-phonefmt />
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok>확인 <span class="arrow">→</span></button><span class="tf__hint"><kbd>Enter ↵</kbd></span></div>
+          <p class="tf__declined" data-warn hidden role="alert">전화번호 형식이 올바르지 않아요. 010-0000-0000 형식으로 정확히 입력해 주셔야 다음 단계로 넘어갈 수 있어요.</p>
+        </div>
+
+        <!-- 10 통화 가능 시간 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">10 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">언제 통화가 편하세요?</h2>
+          <p class="tf__qhelp">편한 시간대에 맞춰 연락드릴게요.</p>
+          <div class="tf__field">
+            <div class="tf__opts" data-chip-group>
+              <button type="button" class="tf__opt">오전 (9 – 12시)</button>
+              <button type="button" class="tf__opt">점심 (12 – 14시)</button>
+              <button type="button" class="tf__opt">오후 (14 – 18시)</button>
+              <button type="button" class="tf__opt">저녁 (18시 이후)</button>
+              <button type="button" class="tf__opt">아무 때나 괜찮아요</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11 이메일 -->
+        <div class="tf__q" data-q data-type="email">
+          <div class="tf__qnum">11 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">이메일도 받을 수 있을까요?</h2>
+          <p class="tf__qhelp">선택 사항이에요. 제안서를 메일로 보내드릴 때 사용합니다.</p>
+          <div class="tf__field">
+            <input class="tf__input" type="email" inputmode="email" placeholder="you@email.com" />
+          </div>
+          <p class="tf__declined" data-warn hidden role="alert">이메일 형식이 올바르지 않아요. you@email.com 형식으로 입력하시거나, 비워두고 건너뛰셔도 괜찮아요.</p>
+          <div class="tf__action"><button type="button" class="btn" data-ok data-optional><span data-ok-label>건너뛰기</span> <span class="arrow">→</span></button><span class="tf__hint">선택 사항 · 없으면 건너뛰어도 괜찮아요</span></div>
+        </div>
+
+        <!-- 12 건축 도면 -->
+        <div class="tf__q" data-q data-type="file">
+          <div class="tf__qnum">12 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">도면이 있다면 첨부해 주세요.</h2>
+          <p class="tf__qhelp">선택 사항이에요. 평면도 · 등기부 · 기존 견적서 등 PDF · 이미지 모두 좋아요.</p>
+          <div class="tf__field">
+            <label class="tf__file">
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg,.heic,.webp" hidden data-file />
+              <span class="tf__file-btn">파일 선택</span>
+              <span class="tf__file-name" data-file-name>선택된 파일 없음</span>
+            </label>
+          </div>
+          <div class="tf__action"><button type="button" class="btn" data-ok data-optional><span data-ok-label>건너뛰기</span> <span class="arrow">→</span></button><span class="tf__hint">선택 사항 · 없으면 건너뛰어도 괜찮아요</span></div>
+        </div>
+
+        <!-- 13 · 개인정보 동의 -->
+        <div class="tf__q" data-q data-type="single" data-required>
+          <div class="tf__qnum">13 <span class="ar">→</span></div>
+          <h2 class="tf__qtitle">마지막으로, 동의가 필요해요.</h2>
+          <p class="tf__qhelp">개인정보 수집·이용에 동의하신 뒤, 아래 제출하기를 눌러 신청을 완료해 주세요.</p>
+          <div class="tf__field">
+            <div class="tf__opts">
+              <button type="button" class="tf__opt" data-consent>개인정보 수집·이용에 동의합니다</button>
+            </div>
+            <button type="button" class="tf__decline" data-decline>동의하지 않음</button>
+            <p class="tf__declined" data-declined hidden role="alert">개인정보 수집·이용에 동의하셔야 상담 신청을 진행할 수 있어요. 동의하지 않으시면 다음 단계로 넘어갈 수 없습니다.</p>
+          </div>
+          <div class="tf__consent">
+            <p><b>수집 항목</b> 성함, 연락처, 이메일, 공간 주소, 공간·프로젝트 정보, 첨부 도면</p>
+            <p><b>수집 목적</b> 상담 신청 접수 및 회신, 실측·견적 안내, 제안서 발송</p>
+            <p><b>보유 기간</b> 상담 종료 후 1년, 이후 지체 없이 파기</p>
+            <p class="tf__consent-note">동의를 거부하실 수 있으나, 이 경우 상담 신청이 제한됩니다.</p>
+          </div>
+          <div class="tf__submit">
+            <button type="button" class="btn" data-ok data-submit>상담 신청 제출하기 <span class="arrow">→</span></button>
+            <span class="tf__submit-hint" data-submit-hint>동의하시면 제출할 수 있어요</span>
+          </div>
+        </div>
+
+        <!-- DONE -->
+        <div class="tf__q tf__intro" data-q data-done>
+          <div class="tf__done-mark">✓</div>
+          <h2 class="tf__qtitle">신청이 접수되었습니다.</h2>
+          <p class="tf__qhelp">소중한 공간 이야기를 들려주셔서 감사합니다.<br>영업일 기준 2일 이내에 담당 디자이너가 회신드리겠습니다.</p>
+          <div class="tf__action">
+            <a href="index.html" class="btn btn--ghost">홈으로 돌아가기</a>
+            <a href="gallery.html" class="link-arrow">갤러리 둘러보기 <span class="arrow">→</span></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tf__foot">
+      <span class="tf__count"><span data-tf-cur>1</span> <i>/</i> <span data-tf-total>13</span></span>
+      <div class="tf__navbtns">
+        <button type="button" data-tf-up aria-label="이전 질문">↑</button>
+        <button type="button" data-tf-down aria-label="다음 질문">↓</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/site.js"></script>
+<script>
+(function () {
+  // 입력을 고치기 시작하면 붉은 경고를 조용히 거둠
+  function clearWarn(inp) {
+    var q = inp.closest('[data-q]');
+    var w = q && q.querySelector('[data-warn]');
+    if (w && !w.hidden) { w.classList.remove('is-in'); w.hidden = true; }
+  }
+  // 착공 예정일: YYYY . MM . DD 자동 정렬
+  var d = document.querySelector('[data-datefmt]');
+  if (d) d.addEventListener('input', function () {
+    var n = d.value.replace(/\D/g, '').slice(0, 8);
+    var out = n.slice(0, 4);
+    if (n.length > 4) out += ' . ' + n.slice(4, 6);
+    if (n.length > 6) out += ' . ' + n.slice(6, 8);
+    d.value = out;
+    clearWarn(d);
+    if (d.classList.contains('is-bad') && /^\d{4} \. \d{2} \. \d{2}$/.test(out)) d.classList.remove('is-bad');
+  });
+  // 연락처: 숫자만 입력해도 자동으로 하이픈 삽입 (010-0000-0000 / 02-000-0000)
+  var p = document.querySelector('[data-phonefmt]');
+  if (p) p.addEventListener('input', function () {
+    var n = p.value.replace(/\D/g, '').slice(0, 11);
+    var out;
+    if (n.slice(0, 2) === '02') {
+      if (n.length < 3) out = n;
+      else if (n.length < 6) out = n.slice(0, 2) + '-' + n.slice(2);
+      else if (n.length < 10) out = n.slice(0, 2) + '-' + n.slice(2, 5) + '-' + n.slice(5);
+      else out = n.slice(0, 2) + '-' + n.slice(2, 6) + '-' + n.slice(6, 10);
+    } else {
+      if (n.length < 4) out = n;
+      else if (n.length < 8) out = n.slice(0, 3) + '-' + n.slice(3);
+      else if (n.length < 11) out = n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+      else out = n.slice(0, 3) + '-' + n.slice(3, 7) + '-' + n.slice(7, 11);
+    }
+    p.value = out;
+    clearWarn(p);
+    if (p.classList.contains('is-bad') && n.length >= 9) p.classList.remove('is-bad');
+  });
+  // 이메일: 입력을 고치기 시작하면 붉은 경고를 거둠
+  var em = document.querySelector('[data-q][data-type="email"] input');
+  if (em) em.addEventListener('input', function () { clearWarn(em); if (em.classList.contains('is-bad')) em.classList.remove('is-bad'); });
+  // 도면 첨부: 선택한 파일명 표시
+  var f = document.querySelector('[data-file]');
+  if (f) f.addEventListener('change', function () {
+    var label = f.closest('.tf__file');
+    var name = label && label.querySelector('[data-file-name]');
+    if (f.files && f.files.length) { if (name) name.textContent = f.files[0].name; if (label) label.classList.add('has-file'); }
+    else { if (name) name.textContent = '선택된 파일 없음'; if (label) label.classList.remove('has-file'); }
+  });
+  // 개인정보 동의: 동의는 '선택'만, 별도 제출 버튼으로 완료. 거절/미동의 시 붉은 경고.
+  var consentBtn = document.querySelector('[data-consent]');
+  var declineBtn = document.querySelector('[data-decline]');
+  var declMsg = document.querySelector('[data-declined]');
+  var submitBtn = document.querySelector('[data-submit]');
+  var submitHint = document.querySelector('[data-submit-hint]');
+  function setConsent(on) {
+    if (consentBtn) consentBtn.classList.toggle('is-on', on);
+    if (submitBtn) submitBtn.classList.toggle('is-ready', on);
+    if (submitHint) {
+      submitHint.classList.toggle('is-ready', on);
+      submitHint.textContent = on ? '제출할 준비가 되었어요' : '동의하시면 제출할 수 있어요';
+    }
+    if (on && declMsg) { declMsg.hidden = true; declMsg.classList.remove('is-in'); }
+  }
+  function showDecline() {
+    if (!declMsg) return;
+    declMsg.hidden = false;
+    // 재클릭 시에도 트랜지션이 다시 보이도록 클래스 토글
+    declMsg.classList.remove('is-in');
+    void declMsg.offsetWidth;
+    declMsg.classList.add('is-in');
+  }
+  if (consentBtn) consentBtn.addEventListener('click', function () {
+    setConsent(!consentBtn.classList.contains('is-on'));
+  });
+  if (declineBtn) declineBtn.addEventListener('click', function () {
+    setConsent(false);
+    showDecline();
+  });
+  // 동의 전 제출 시도 → 붉은 경고 (실제 진행 차단은 공유 검증 로직이 담당)
+  if (submitBtn) submitBtn.addEventListener('click', function () {
+    if (!consentBtn || !consentBtn.classList.contains('is-on')) showDecline();
+  });
+})();
+</script>
+</body>
+</html>
