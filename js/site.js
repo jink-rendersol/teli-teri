@@ -244,6 +244,8 @@
             cur = panels.indexOf(e.target);
             dots.forEach(function (d, n) { d.classList.toggle('is-on', n === cur); });
             deck.classList.toggle('is-scrolled', cur > 0);
+            var navEl = document.getElementById('nav');
+            if (navEl) navEl.classList.toggle('nav--over', cur === 0);
           }
         });
       }, { root: deck, threshold: 0.55 });
