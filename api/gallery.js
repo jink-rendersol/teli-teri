@@ -162,8 +162,9 @@ module.exports = async function handler(req, res) {
     }
     const q = getQuery(req);
     function cdnCache() {
+      // 브라우저는 항상 재검증. CDN 은 15초만 캐시(편집이 ~15초 내 반영) + 60초 SWR 로 버스트 흡수.
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-      res.setHeader('CDN-Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
+      res.setHeader('CDN-Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
     }
 
     // 단일 프로젝트 이미지 (점진 로딩)
