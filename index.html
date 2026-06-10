@@ -350,7 +350,7 @@
         <h2 class="piece__title">한남 레지던스</h2>
         <span class="piece__meta">Residence · 한남동 · 198㎡ · 2024</span>
         <p class="piece__note">창의 깊이를 다시 그리고 바닥과 벽을 하나의 톤으로 이었습니다. 가구를 줄여 빛이 머물 자리를 남겼습니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
       </div>
     </article>
   </section>
@@ -365,7 +365,7 @@
         <h2 class="piece__title">성수 아틀리에 카페</h2>
         <span class="piece__meta">Cafe · 성수동 · 132㎡ · 2023</span>
         <p class="piece__note">노출 콘크리트와 따뜻한 오크, 작은 황동의 디테일. 마감을 덜어 재료 본연의 질감이 손님을 맞이합니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
       </div>
     </article>
   </section>
@@ -380,34 +380,9 @@
         <h2 class="piece__title">삼청 갤러리 오피스</h2>
         <span class="piece__meta">Office · 삼청동 · 240㎡ · 2024</span>
         <p class="piece__note">업무 공간을 전시처럼 다뤘습니다. 시선이 멈추는 지점마다 여백을 두어 집중과 환기가 교차합니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">프로젝트 보기 <span class="arrow">→</span></a></div>
+        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
       </div>
     </article>
-  </section>
-
-  <!-- 06 · OUTRO (index + closing + footer) -->
-  <!-- 6) 전체 작업 -->
-  <section class="panel panel--list" data-nav="Index">
-    <section class="windex wrap wrap--wide">
-      <div class="windex__head">
-        <h2>전체 작업</h2>
-        <a href="gallery.html" class="link-arrow">갤러리로 <span class="arrow">→</span></a>
-      </div>
-      <div class="windex__list">
-        <a href="gallery.html" class="windex__row reveal">
-          <span class="n">04</span><span class="nm">평창동 주택</span><span class="ty">Residence · 복층</span><span class="yr">2023</span><span class="ar">→</span>
-        </a>
-        <a href="gallery.html" class="windex__row reveal">
-          <span class="n">05</span><span class="nm">연남 책방</span><span class="ty">Retail · 서점</span><span class="yr">2022</span><span class="ar">→</span>
-        </a>
-        <a href="gallery.html" class="windex__row reveal">
-          <span class="n">06</span><span class="nm">북촌 스테이</span><span class="ty">Hospitality · 한옥</span><span class="yr">2023</span><span class="ar">→</span>
-        </a>
-        <a href="gallery.html" class="windex__row reveal">
-          <span class="n">07</span><span class="nm">반포 아파트</span><span class="ty">Residence · 아파트</span><span class="yr">2022</span><span class="ar">→</span>
-        </a>
-      </div>
-    </section>
   </section>
 
   <!-- 7) 맺음 CTA -->
@@ -505,28 +480,6 @@
       panels.forEach(function (pn, k) {
         if (navLabs[k]) navLabs[k].textContent = pn.getAttribute('data-nav') || '';
       });
-
-      // 3) 전체 작업 — 4번째부터 최대 6개 (3개 이하면 정적 목록 유지)
-      if (ps.length > 3) {
-        var list = document.querySelector('.windex__list');
-        if (list) {
-          list.innerHTML = '';
-          ps.slice(3, 9).forEach(function (p) {
-            var a = document.createElement('a');
-            a.href = 'gallery.html';
-            a.className = 'windex__row reveal is-in';
-            var ty = [p.catLabel, String(p.meta || '').split(' · ')[0]].filter(Boolean).join(' · ');
-            a.innerHTML =
-              '<span class="n"></span><span class="nm"></span>' +
-              '<span class="ty"></span><span class="yr"></span><span class="ar">→</span>';
-            a.querySelector('.n').textContent = p.no;
-            a.querySelector('.nm').textContent = p.title;
-            a.querySelector('.ty').textContent = ty;
-            a.querySelector('.yr').textContent = yearOf(p.meta);
-            list.appendChild(a);
-          });
-        }
-      }
     })
     .catch(function () { /* 실패 시 정적 콘텐츠 그대로 */ });
 })();
