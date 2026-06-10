@@ -4,8 +4,8 @@
    헤어라인 · 여백 · 타이포로 위계. 그림자/라운드 최소화.
    ============================================================ */
 
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap');
+/* 폰트는 각 HTML <head> 에서 preconnect + <link> 로 병렬 로드합니다.
+   (CSS @import 는 site.css 로드 후에야 폰트를 받는 직렬 구조라 렌더가 늦어짐) */
 
 :root {
   /* ---- color tokens — near-monochrome greige, 미술관/화이트큐브 ---- */
@@ -58,6 +58,12 @@ img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 
 ::selection { background: var(--accent); color: #fff; }
+
+/* 화면엔 숨기되 스크린리더·검색엔진엔 노출되는 제목용 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 
 /* ---- layout helpers ---- */
 .wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }

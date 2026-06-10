@@ -1,0 +1,13 @@
+# teli teri (텔리테리) — robots.txt
+# 모든 검색엔진 허용. /api 내부 함수만 크롤링 제외.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# 네이버 검색 크롤러 (Yeti) — 명시적으로 허용
+User-agent: Yeti
+Allow: /
+Disallow: /api/
+
+Sitemap: https://teli-teri.vercel.app/sitemap.xml

@@ -1,11 +1,35 @@
 # 고객 설계 시안 PDF — 기밀, 공개 배포 금지
 *.pdf
 
+# 환경변수 — Notion 토큰 등 시크릿. 절대 배포 금지 (정적 파일로 노출됨)
+.env
+.env.*
+!.env.example
+
+# 내부 제안서 (사이트 배포물 아님)
+proposal.html
+
 # Open Design 내부 메타데이터 사이드카
 *.artifact.json
 
 # 옛 버전(현재 사이트는 index.html 사용)
 teliteri-home.html
+
+# 최적화된 .jpg 로 대체된 원본 PNG (배포 제외 — 용량 절감, 사이트는 .jpg 만 사용)
+photo-01.png
+photo-02.png
+photo-03.png
+photo-04.png
+photo-05.png
+mq6q23au-image.png
+mq6q1lqs-image.png
+mq6qngya-image.png
+mq6qzg19-image.png
+mq6r6ubj-*.png
+mq6r72bu-image.png
+
+# 테스트/의존성
+node_modules
 
 # 시스템 파일
 .DS_Store

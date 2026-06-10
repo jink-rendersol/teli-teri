@@ -337,7 +337,88 @@
       warn(q, false);
       return true;
     }
-    function next() { if (!valid(qs[i])) return; if (i < qs.length - 1) { i++; move(); } }
+    /* ---- 제출 (Notion 저장) ---- */
+    var loadingEl = root.querySelector('[data-tf-loading]');
+    var submitting = false;
+    function setLoading(on) {
+      if (!loadingEl) return;
+      loadingEl.classList.toggle('is-on', on);
+      loadingEl.setAttribute('aria-hidden', on ? 'false' : 'true');
+    }
+    // 폼 답변을 data-field 기준으로 수집 → /api/consult 페이로드
+    function gather() {
+      var out = {};
+      qs.forEach(function (q) {
+        var f = q.getAttribute('data-field');
+        if (!f) return;
+        var t = q.getAttribute('data-type');
+        if (f === 'consent') { out.consent = !!q.querySelector('.tf__opt.is-on'); return; }
+        if (f === 'area') { // 숫자 + 단위(평/㎡) 결합
+          var num = q.querySelector('.tf__input--num');
+          var unit = q.querySelector('.tf__unit');
+          var nv = num ? num.value.trim() : '';
+          out.area = nv ? (nv + (unit ? unit.value : '')) : '';
+          return;
+        }
+        if (t === 'single' || t === 'multi') {
+          var ons = Array.prototype.slice.call(q.querySelectorAll('.tf__opt.is-on'));
+          out[f] = ons.map(function (o) { return o.textContent.trim(); }).join(', ');
+          return;
+        }
+        if (t === 'file') {
+          var fi = q.querySelector('input[type=file]');
+          out[f] = (fi && fi.files && fi.files.length) ? fi.files[0].name : '';
+          return;
+        }
+        var inp = q.querySelector('input, textarea');
+        out[f] = inp ? inp.value.trim() : '';
+      });
+      return out;
+    }
+    function doneIndex() {
+      for (var k = 0; k < qs.length; k++) { if (qs[k].hasAttribute('data-done')) return k; }
+      return qs.length - 1;
+    }
+    function showSubmitError(q) {
+      var e = q.querySelector('[data-submit-error]');
+      if (!e) return;
+      e.hidden = false;
+      e.classList.remove('is-in');
+      void e.offsetWidth; // 리플로우 → 전환 재생
+      e.classList.add('is-in');
+    }
+    function doSubmit(q) {
+      if (submitting) return;
+      var e = q.querySelector('[data-submit-error]');
+      if (e) { e.hidden = true; e.classList.remove('is-in'); }
+      submitting = true;
+      setLoading(true);
+      fetch('/api/consult', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(gather())
+      })
+        .then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; },
+                               function () { return { ok: r.ok, j: {} }; });
+        })
+        .then(function (res) {
+          if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || 'submit_failed');
+          submitting = false; setLoading(false);
+          i = doneIndex(); move();
+        })
+        .catch(function () {
+          submitting = false; setLoading(false);
+          showSubmitError(q);
+        });
+    }
+
+    function next() {
+      var q = qs[i];
+      if (!valid(q)) return;
+      if (q.hasAttribute('data-submit-step')) { doSubmit(q); return; } // 마지막: 제출
+      if (i < qs.length - 1) { i++; move(); }
+    }
     function prev() { if (i > 0) { i--; move(); } }
 
     track.querySelectorAll('[data-chip-group]').forEach(function (group) {

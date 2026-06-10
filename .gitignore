@@ -16,3 +16,11 @@ proposal.html
 
 # 시스템 파일
 .DS_Store
+
+# 환경변수 — Notion 토큰 등 시크릿(절대 커밋 금지). .env.example 만 추적
+.env
+.env.local
+.env.*.local
+
+# Node (서버리스 함수용 의존성이 생길 경우)
+node_modules

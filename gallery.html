@@ -3,9 +3,79 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Gallery — teli teri</title>
-<meta name="description" content="작품 한 점을 크게 두고, 다른 프로젝트와 사진을 곁에서 넘겨보는 teli teri 전시 뷰어." />
+<title>텔리테리 갤러리 | 인테리어 시공 사례</title>
+<meta name="description" content="텔리테리(teli teri)가 완성한 주거·카페·오피스·리테일 인테리어 프로젝트를 전시처럼 한 점씩 둘러보세요. 인테리어 시공 사례 갤러리." />
+<link rel="canonical" href="https://teli-teri.vercel.app/gallery.html" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="author" content="텔리테리 teli teri · 주식회사 렌더솔" />
+
+<!-- 검색엔진 소유확인 — 발급받은 코드로 content 를 채우고 주석을 푸세요 (README의 SEO 등록 안내 참고) -->
+<!-- <meta name="google-site-verification" content="GOOGLE_확인코드" /> -->
+<!-- <meta name="naver-site-verification" content="NAVER_확인코드" /> -->
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="텔리테리 teli teri" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="텔리테리 갤러리 | 인테리어 시공 사례" />
+<meta property="og:description" content="텔리테리(teli teri)가 완성한 주거·카페·오피스·리테일 인테리어 프로젝트를 둘러보세요." />
+<meta property="og:url" content="https://teli-teri.vercel.app/gallery.html" />
+<meta property="og:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+<meta property="og:image:alt" content="텔리테리 인테리어 시공 사례" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="텔리테리 갤러리 | 인테리어 시공 사례" />
+<meta name="twitter:description" content="텔리테리(teli teri)가 완성한 인테리어 프로젝트 갤러리." />
+<meta name="twitter:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
 <link rel="stylesheet" href="css/site.css" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://teli-teri.vercel.app/#org",
+      "name": "텔리테리",
+      "alternateName": ["teli teri", "TELI TERI", "텔리테리", "텔리", "테리", "인테리", "텔리 테리", "주식회사 렌더솔", "Rendersol"],
+      "url": "https://teli-teri.vercel.app/",
+      "logo": "https://teli-teri.vercel.app/favicon.svg",
+      "email": "biz@rendersol.com",
+      "sameAs": ["https://www.youtube.com/@designerjinsun", "https://www.teliteri.com"]
+    },
+    {
+      "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+      "@id": "https://teli-teri.vercel.app/#business",
+      "name": "텔리테리 teli teri — 인테리어 디자인 스튜디오",
+      "alternateName": ["teli teri", "텔리테리", "텔리", "테리", "텔리테리 인테리어"],
+      "url": "https://teli-teri.vercel.app/",
+      "image": "https://teli-teri.vercel.app/photo-05.jpg",
+      "email": "biz@rendersol.com",
+      "priceRange": "₩₩₩",
+      "address": { "@type": "PostalAddress", "streetAddress": "송파대로 222", "addressLocality": "송파구", "addressRegion": "서울특별시", "addressCountry": "KR" },
+      "areaServed": [{ "@type": "City", "name": "서울" }, { "@type": "Country", "name": "대한민국" }],
+      "knowsAbout": ["인테리어", "인테리어 디자인", "인테리어 상담", "주거 인테리어", "상업공간 인테리어", "리모델링"],
+      "parentOrganization": { "@id": "https://teli-teri.vercel.app/#org" },
+      "sameAs": ["https://www.youtube.com/@designerjinsun", "https://www.teliteri.com"]
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://teli-teri.vercel.app/gallery.html#page",
+      "url": "https://teli-teri.vercel.app/gallery.html",
+      "name": "텔리테리 인테리어 갤러리 — 시공 사례",
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": "https://teli-teri.vercel.app/#website" },
+      "about": { "@id": "https://teli-teri.vercel.app/#business" }
+    }
+  ]
+}
+</script>
 <style>
 /* ===== 뷰어 레이아웃 — 무대가 화면을 지배, 인덱스는 왼쪽에 떠 있는 메뉴 ===== */
 .viewer {
@@ -189,6 +259,26 @@
     transition: opacity .4s; }
   .vw-hint.is-hidden { opacity: 0; }
 }
+
+/* ===== 로딩 — Notion에서 작품을 불러오는 동안 무대를 조용히 가림 ===== */
+.vw-loading { position: absolute; inset: 0; z-index: 7; display: none; place-items: center;
+  background: var(--bg); color: var(--faint);
+  font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
+.viewer[data-loading] .vw-loading { display: grid; }
+.viewer[data-loading] .vw-main,
+.viewer[data-loading] .vw-aside { opacity: 0; }
+.vw-loading span { animation: vwPulse 1.3s ease-in-out infinite; }
+@keyframes vwPulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vw-loading span { animation: none; } }
+
+/* 개별 프로젝트 이미지를 불러오는 동안 무대에 조용한 표시 */
+.vw-stage.is-loading::after {
+  content: '불러오는 중'; position: absolute; left: 50%; top: 46%;
+  transform: translate(-50%, -50%); z-index: 2;
+  font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--faint);
+  animation: vwPulse 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .vw-stage.is-loading::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -207,7 +297,9 @@
 </header>
 
 <main>
-  <section class="viewer" data-viewer>
+  <h1 class="sr-only">텔리테리 인테리어 갤러리 — 주거·카페·오피스·리테일 시공 사례</h1>
+  <section class="viewer" data-viewer data-loading>
+    <div class="vw-loading" aria-live="polite"><span>불러오는 중</span></div>
     <!-- 상단: 프로젝트 인덱스 (화면 폭을 가로지르는 조용한 한 줄) -->
     <aside class="vw-aside">
       <ul class="vw-list" data-vw-list></ul>
@@ -256,22 +348,22 @@
   var POOL = [
     U('1600210492486-724fe5c67fb0'), U('1616594039964-ae9021a400a0'), U('1618219908412-a29a1bb7b86e'), U('1484154218962-a197022b5858'),
     U('1600607687939-ce8a6c25118c'), U('1615874959474-d609969a20ed'), U('1615529182904-14819c35db37'), U('1581858726788-75bc0f6a952d'),
-    U('1600121848594-d8644e57abab'), U('1617104678098-de229db51175'), U('1593696140826-c58b021acf8b'), 'photo-01.png',
-    U('1583847268964-b28dc8f51f92'), U('1586105251261-72a756497a11'), U('1560185007-cde436f6a4d0'), 'photo-02.png',
-    U('1502672260266-1c1ef2d93688'), U('1505693416388-ac5ce068fe85'), U('1586208958839-06c17cacdf08'), 'photo-03.png',
-    U('1616486338812-3dadae4b4ace'), U('1616046229478-9901c5536a45'), 'photo-04.png',
-    U('1631679706909-1844bbd07221'), U('1513161455079-7dc1de15ef3e'), 'photo-05.png',
+    U('1600121848594-d8644e57abab'), U('1617104678098-de229db51175'), U('1593696140826-c58b021acf8b'), 'photo-01.jpg',
+    U('1583847268964-b28dc8f51f92'), U('1586105251261-72a756497a11'), U('1560185007-cde436f6a4d0'), 'photo-02.jpg',
+    U('1502672260266-1c1ef2d93688'), U('1505693416388-ac5ce068fe85'), U('1586208958839-06c17cacdf08'), 'photo-03.jpg',
+    U('1616486338812-3dadae4b4ace'), U('1616046229478-9901c5536a45'), 'photo-04.jpg',
+    U('1631679706909-1844bbd07221'), U('1513161455079-7dc1de15ef3e'), 'photo-05.jpg',
     U('1616137466211-f939a420be84'), U('1522708323590-d24dbb6b0267'), U('1618221195710-dd6b41faaea6'), U('1560448204-e02f11c3d0e2'),
     U('1598928506311-c55ded91a20c'), U('1600566753086-00f18fb6b3ea'), U('1538688525198-9b88f6f53126')
   ];
-  var FB = ['photo-01.png','photo-02.png','photo-03.png','photo-04.png','photo-05.png'];
+  var FB = ['photo-01.jpg','photo-02.jpg','photo-03.jpg','photo-04.jpg','photo-05.jpg'];
   var _i = 0;
   function X(){ var s = POOL[_i % POOL.length]; _i++; return s; }
   function S(src, label, note) {
     return { src: src, fb: FB[(_i - 1 + FB.length) % FB.length], label: label, note: note };
   }
 
-  var PROJECTS = [
+  var FALLBACK_PROJECTS = [
     { no:'01', cat:'residence', catLabel:'주거', title:'한남 레지던스', meta:'단독주택 · 198㎡ · 2024', loc:'서울 용산구 한남동',
       shots:[
         S(X(),'Living','오후의 빛이 오래 머무는 자리.'),
@@ -328,8 +420,12 @@
         S(X(),'Meeting','생각이 모이는 둥근 시간.')] }
   ];
 
+  function boot(PROJECTS, progressive) {
   var root = document.querySelector('[data-viewer]');
   if (!root) return;
+  root.removeAttribute('data-loading');
+  var progressiveMode = !!progressive;
+  if (!progressiveMode) PROJECTS.forEach(function (p) { p._loaded = true; });
   var listEl  = root.querySelector('[data-vw-list]');
   var filterEl= root.querySelector('[data-vw-filter]');
   var shownEl = root.querySelector('[data-vw-shown]');
@@ -417,6 +513,7 @@
   }
 
   function paintShotState(p) {
+    if (!p.shots.length) { if (shotEl) shotEl.textContent = '–'; if (ofEl) ofEl.textContent = ''; return; }
     Array.prototype.slice.call(stripEl.querySelectorAll('.vw-thumb')).forEach(function(t,k){
       t.classList.toggle('is-on', k===curS);
     });
@@ -446,6 +543,7 @@
   }
   function showImage(p, instant, dir) {
     var sh = p.shots[curS];
+    if (!sh) { imgEl.removeAttribute('src'); imgEl.alt = ''; return; } // 아직 로드 전
     var token = ++fadeToken;            // 빠르게 넘길 때 이전 전환 취소용
     clearTimeout(fadeT);
     if (instant) {
@@ -501,6 +599,55 @@
     }, slide ? 220 : 260);                // 슬라이드/페이드아웃 완료 후 교체
   }
 
+  // ── 점진 로딩: 프로젝트별 이미지를 처음 볼 때 가져옴 ──────────────
+  function mapShots(raw) {
+    return (raw || []).map(function (s, k) {
+      return { src: s.src, fb: FB[k % FB.length], label: s.label || '', note: s.note || '' };
+    });
+  }
+  function ensureShots(p, cb) {
+    if (!progressiveMode || p._loaded || !p.id) { p._loaded = true; if (cb) cb(); return; }
+    if (p._loading) { (p._waiters = p._waiters || []).push(cb); return; }
+    p._loading = true; p._waiters = cb ? [cb] : [];
+    fetch('/api/gallery?project=' + encodeURIComponent(p.id), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { p.shots = mapShots(d && d.shots); })
+      .catch(function () { p.shots = p.shots || []; })
+      .then(function () {
+        p._loaded = true; p._loading = false;
+        var w = p._waiters || []; p._waiters = [];
+        w.forEach(function (fn) { if (fn) { try { fn(); } catch (e) {} } });
+      });
+  }
+  // 나머지 프로젝트를 백그라운드에서 동시 2개씩 미리 받아둠 → 전환이 즉각적
+  function kickPrefetch() {
+    if (!progressiveMode) return;
+    var idx = 0;
+    function pump() {
+      while (idx < PROJECTS.length) {
+        var p = PROJECTS[idx++];
+        if (p.id && !p._loaded && !p._loading) { ensureShots(p, pump); return; }
+      }
+    }
+    pump(); pump();
+  }
+  function setStageLoading(on) {
+    stageEl.classList.toggle('is-loading', on);
+    if (on) { imgEl.removeAttribute('src'); imgEl.alt = ''; }
+  }
+  function clearStrip() {
+    Array.prototype.slice.call(stripEl.querySelectorAll('.vw-thumb')).forEach(function (t) { t.remove(); });
+    if (dotsEl) dotsEl.innerHTML = '';
+    if (shotEl) shotEl.textContent = '–';
+    if (ofEl) ofEl.textContent = '';
+  }
+  function renderShots(p, fromClick, dir) {
+    renderStrip(p);
+    paintShotState(p);
+    paintNote(p);
+    showImage(p, !fromClick, dir);
+  }
+
   function selectProject(idx, fromClick, dir) {
     curP = idx; curS = 0;
     var p = PROJECTS[idx];
@@ -513,10 +660,19 @@
       b.classList.toggle('is-current', k===idx);
     });
     scrollIndexTo(idx);
-    renderStrip(p);
-    paintShotState(p);
-    paintNote(p);
-    showImage(p, !fromClick, dir);
+    if (p._loaded) {
+      setStageLoading(false);
+      renderShots(p, fromClick, dir);
+    } else {
+      setStageLoading(true);
+      clearStrip();
+      paintNote(p);
+      ensureShots(p, function () {
+        if (curP !== idx) return;            // 그새 다른 프로젝트로 이동
+        setStageLoading(false);
+        renderShots(p, true, undefined);     // 로드 직후엔 instant
+      });
+    }
   }
 
   // 상단 인덱스가 가로 스크롤될 때(모바일·태블릿), 현재 프로젝트 칩이
@@ -590,7 +746,7 @@
   // 라이트박스 — 이미지 영역 클릭에만 (화살표 제외)
   zoomEl.addEventListener('click', function () {
     var csh = PROJECTS[curP].shots[curS];
-    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'photo-05.png'; };
+    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'photo-05.jpg'; };
     lbImg.src = imgEl.src; lbImg.alt = imgEl.alt;
     lb.classList.add('is-open'); document.body.style.overflow='hidden';
   });
@@ -616,6 +772,41 @@
   // init
   renderList();
   selectProject(0, true);
+  kickPrefetch();          // 나머지 프로젝트 이미지 백그라운드 프리페치
+  } // ── boot() 끝
+
+  // ---- 1단계: 목록만 빠르게 받아 뷰어를 즉시 띄우고, 이미지는 프로젝트별로 점진 로딩 ----
+  function mapMeta(apiProjects) {
+    return apiProjects.map(function (p, i) {
+      return {
+        id: p.id,
+        no: p.no || ('0' + (i + 1)).slice(-2),
+        cat: p.cat || 'all',
+        catLabel: p.catLabel || '',
+        title: p.title || '',
+        meta: p.meta || '',
+        loc: p.loc || '',
+        shots: [],
+        _loaded: false,
+      };
+    }).filter(function (p) { return p.title; });
+  }
+  function start() {
+    var done = false;
+    function go(projects, progressive) { if (done) return; done = true; boot(projects, progressive); }
+    // 느리거나 실패해도 8초 뒤엔 하드코딩 폴백으로 화면을 띄움
+    var t = setTimeout(function () { go(FALLBACK_PROJECTS, false); }, 8000);
+    fetch('/api/gallery?meta=1', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) {
+        clearTimeout(t);
+        var ps = (d && d.projects && d.projects.length) ? mapMeta(d.projects) : null;
+        if (ps && ps.length) go(ps, true);
+        else go(FALLBACK_PROJECTS, false);
+      })
+      .catch(function () { clearTimeout(t); go(FALLBACK_PROJECTS, false); });
+  }
+  start();
 })();
 </script>
 </body>

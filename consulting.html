@@ -3,9 +3,79 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Consulting — teli teri</title>
-<meta name="description" content="teli teri에 공간 상담을 신청하세요. 한 번에 하나씩, 편하게 답하면 방향을 먼저 제안드립니다." />
+<title>인테리어 상담 신청 | 텔리테리</title>
+<meta name="description" content="텔리테리(teli teri) 인테리어 상담을 신청하세요. 한 번에 하나씩 편하게 답하면 방향과 예상 일정을 먼저 회신드립니다. 서울 송파 인테리어 상담." />
+<link rel="canonical" href="https://teli-teri.vercel.app/consulting.html" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="author" content="텔리테리 teli teri · 주식회사 렌더솔" />
+
+<!-- 검색엔진 소유확인 — 발급받은 코드로 content 를 채우고 주석을 푸세요 (README의 SEO 등록 안내 참고) -->
+<!-- <meta name="google-site-verification" content="GOOGLE_확인코드" /> -->
+<!-- <meta name="naver-site-verification" content="NAVER_확인코드" /> -->
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="텔리테리 teli teri" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="인테리어 상담 신청 | 텔리테리" />
+<meta property="og:description" content="텔리테리(teli teri) 인테리어 상담을 신청하세요. 방향과 예상 일정을 먼저 회신드립니다." />
+<meta property="og:url" content="https://teli-teri.vercel.app/consulting.html" />
+<meta property="og:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+<meta property="og:image:alt" content="텔리테리 인테리어 상담" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="인테리어 상담 신청 | 텔리테리" />
+<meta name="twitter:description" content="텔리테리(teli teri) 인테리어 상담 신청." />
+<meta name="twitter:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
 <link rel="stylesheet" href="css/site.css" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://teli-teri.vercel.app/#org",
+      "name": "텔리테리",
+      "alternateName": ["teli teri", "TELI TERI", "텔리테리", "텔리", "테리", "인테리", "텔리 테리", "주식회사 렌더솔", "Rendersol"],
+      "url": "https://teli-teri.vercel.app/",
+      "logo": "https://teli-teri.vercel.app/favicon.svg",
+      "email": "biz@rendersol.com",
+      "sameAs": ["https://www.youtube.com/@designerjinsun", "https://www.teliteri.com"]
+    },
+    {
+      "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+      "@id": "https://teli-teri.vercel.app/#business",
+      "name": "텔리테리 teli teri — 인테리어 디자인 스튜디오",
+      "alternateName": ["teli teri", "텔리테리", "텔리", "테리", "텔리테리 인테리어"],
+      "url": "https://teli-teri.vercel.app/",
+      "image": "https://teli-teri.vercel.app/photo-05.jpg",
+      "email": "biz@rendersol.com",
+      "priceRange": "₩₩₩",
+      "address": { "@type": "PostalAddress", "streetAddress": "송파대로 222", "addressLocality": "송파구", "addressRegion": "서울특별시", "addressCountry": "KR" },
+      "areaServed": [{ "@type": "City", "name": "서울" }, { "@type": "Country", "name": "대한민국" }],
+      "knowsAbout": ["인테리어", "인테리어 디자인", "인테리어 상담", "주거 인테리어", "상업공간 인테리어", "리모델링"],
+      "parentOrganization": { "@id": "https://teli-teri.vercel.app/#org" },
+      "sameAs": ["https://www.youtube.com/@designerjinsun", "https://www.teliteri.com"]
+    },
+    {
+      "@type": "ContactPage",
+      "@id": "https://teli-teri.vercel.app/consulting.html#page",
+      "url": "https://teli-teri.vercel.app/consulting.html",
+      "name": "텔리테리 인테리어 상담 신청",
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": "https://teli-teri.vercel.app/#website" },
+      "about": { "@id": "https://teli-teri.vercel.app/#business" }
+    }
+  ]
+}
+</script>
 <style>
 /* ===== Consulting — Typeform형 한 질문씩 흐름 ===== */
 .tf {
@@ -212,6 +282,23 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
   .tf__track, .tf__q { transition: none; }
   .tf__q.shake { animation: none; }
 }
+
+/* ===== 제출 로딩 오버레이 — Notion에 저장하는 동안 ===== */
+.tf__loading {
+  position: absolute; inset: 0; z-index: 20; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.tf__loading.is-on { display: flex; }
+.tf__spinner {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid var(--hairline); border-top-color: var(--fg);
+  animation: tfSpin 0.8s linear infinite;
+}
+.tf__loading p { font-size: 13.5px; letter-spacing: 0.06em; color: var(--muted); }
+@keyframes tfSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tf__spinner { animation-duration: 2.2s; } }
 </style>
 </head>
 <body>
@@ -230,6 +317,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
 </header>
 
 <main>
+  <h1 class="sr-only">텔리테리 인테리어 상담 신청 — teli teri</h1>
   <section class="tf" data-tf>
     <div class="tf__progress"><span data-tf-bar></span></div>
 
@@ -248,7 +336,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 01 주거 형태 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="spaceType">
           <div class="tf__qnum">01 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">어떤 형태의 공간인가요?</h2>
           <p class="tf__qhelp">하나만 골라주세요 · 선택하면 자동으로 넘어가요.</p>
@@ -265,7 +353,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 02 면적 -->
-        <div class="tf__q" data-q data-type="text" data-required>
+        <div class="tf__q" data-q data-type="text" data-required data-field="area">
           <div class="tf__qnum">02 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">면적은 어느 정도인가요?</h2>
           <p class="tf__qhelp">숫자를 입력하고 단위를 골라주세요.</p>
@@ -282,7 +370,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 03 방 갯수 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="rooms">
           <div class="tf__qnum">03 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">방은 몇 개인가요?</h2>
           <p class="tf__qhelp">거실·주방을 제외한 방 기준이에요.</p>
@@ -298,7 +386,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 04 화장실 수 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="bathrooms">
           <div class="tf__qnum">04 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">화장실은 몇 개인가요?</h2>
           <div class="tf__field">
@@ -311,7 +399,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 05 상세 주소 -->
-        <div class="tf__q" data-q data-type="text" data-required>
+        <div class="tf__q" data-q data-type="text" data-required data-field="address">
           <div class="tf__qnum">05 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">공간 주소를 알려주세요.</h2>
           <p class="tf__qhelp">주소를 알면 기존 평면도를 미리 확인할 수 있어, 실측·일정 안내가 한결 정확해져요. 동·호수까지 적어주시면 좋아요.</p>
@@ -322,7 +410,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 06 공사 예산 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="budget">
           <div class="tf__qnum">06 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">생각해두신 예산은 어느 정도일까요?</h2>
           <p class="tf__qhelp">대략적인 범위로 골라주세요 · 선택하면 자동으로 넘어가요.</p>
@@ -338,7 +426,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 07 공사 시작 예정일 -->
-        <div class="tf__q" data-q data-type="date" data-required>
+        <div class="tf__q" data-q data-type="date" data-required data-field="startDate">
           <div class="tf__qnum">07 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">공사는 언제쯤 시작하면 좋을까요?</h2>
           <p class="tf__qhelp">희망하시는 착공일을 적어주세요. 대략적인 날짜도 괜찮아요.</p>
@@ -350,7 +438,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 08 성함 -->
-        <div class="tf__q" data-q data-type="text" data-required>
+        <div class="tf__q" data-q data-type="text" data-required data-field="name">
           <div class="tf__qnum">08 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">성함을 알려주세요.</h2>
           <div class="tf__field">
@@ -360,7 +448,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 09 전화번호 -->
-        <div class="tf__q" data-q data-type="tel" data-required>
+        <div class="tf__q" data-q data-type="tel" data-required data-field="phone">
           <div class="tf__qnum">09 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">연락처를 남겨주세요.</h2>
           <p class="tf__qhelp">회신은 이 번호로 드립니다.</p>
@@ -372,7 +460,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 10 통화 가능 시간 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="callTime">
           <div class="tf__qnum">10 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">언제 통화가 편하세요?</h2>
           <p class="tf__qhelp">편한 시간대에 맞춰 연락드릴게요.</p>
@@ -388,7 +476,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 11 이메일 -->
-        <div class="tf__q" data-q data-type="email">
+        <div class="tf__q" data-q data-type="email" data-field="email">
           <div class="tf__qnum">11 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">이메일도 받을 수 있을까요?</h2>
           <p class="tf__qhelp">선택 사항이에요. 제안서를 메일로 보내드릴 때 사용합니다.</p>
@@ -400,7 +488,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 12 건축 도면 -->
-        <div class="tf__q" data-q data-type="file">
+        <div class="tf__q" data-q data-type="file" data-field="attachment">
           <div class="tf__qnum">12 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">도면이 있다면 첨부해 주세요.</h2>
           <p class="tf__qhelp">선택 사항이에요. 평면도 · 등기부 · 기존 견적서 등 PDF · 이미지 모두 좋아요.</p>
@@ -415,7 +503,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         </div>
 
         <!-- 13 · 개인정보 동의 -->
-        <div class="tf__q" data-q data-type="single" data-required>
+        <div class="tf__q" data-q data-type="single" data-required data-field="consent" data-submit-step>
           <div class="tf__qnum">13 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">마지막으로, 동의가 필요해요.</h2>
           <p class="tf__qhelp">개인정보 수집·이용에 동의하신 뒤, 아래 제출하기를 눌러 신청을 완료해 주세요.</p>
@@ -436,6 +524,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
             <button type="button" class="btn" data-ok data-submit>상담 신청 제출하기 <span class="arrow">→</span></button>
             <span class="tf__submit-hint" data-submit-hint>동의하시면 제출할 수 있어요</span>
           </div>
+          <p class="tf__declined" data-submit-error hidden role="alert">전송 중 문제가 발생했어요. 네트워크 상태를 확인하고 잠시 후 다시 제출해 주세요. 계속 안 되면 biz@rendersol.com 으로 연락 주셔도 됩니다.</p>
         </div>
 
         <!-- DONE -->
@@ -458,6 +547,12 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
         <button type="button" data-tf-up aria-label="이전 질문">↑</button>
         <button type="button" data-tf-down aria-label="다음 질문">↓</button>
       </div>
+    </div>
+
+    <!-- 제출 중 로딩 오버레이 -->
+    <div class="tf__loading" data-tf-loading aria-live="polite" aria-hidden="true">
+      <div class="tf__spinner" aria-hidden="true"></div>
+      <p>신청을 보내는 중이에요…</p>
     </div>
   </section>
 </main>
