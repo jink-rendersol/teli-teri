@@ -7,6 +7,19 @@
 /* 폰트는 각 HTML <head> 에서 preconnect + <link> 로 병렬 로드합니다.
    (CSS @import 는 site.css 로드 후에야 폰트를 받는 직렬 구조라 렌더가 늦어짐) */
 
+/* 한글은 디스플레이/본문 모두 Pretendard 로 통일.
+   라틴 디스플레이(teli teri 워드마크 · Intelligence of Interior Design)는
+   명조(Iowan/Georgia)를 유지하기 위해, 한글 코드포인트만 Pretendard 로 매핑한다.
+   → --serif 스택 맨 앞에 두면 한글은 Pretendard, 라틴은 뒤의 명조로 떨어진다. */
+@font-face {
+  font-family: 'PretendardKR';
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+FF00-FFEF;
+}
+
 :root {
   /* ---- color tokens — near-monochrome greige, 미술관/화이트큐브 ---- */
   --bg:       oklch(97.8% 0.0035 90);
@@ -28,7 +41,7 @@
   --ph-5: oklch(83% 0.008 55);
 
   /* ---- type ---- */
-  --serif: 'Noto Serif KR', 'Iowan Old Style', Georgia, serif;
+  --serif: 'PretendardKR', 'Iowan Old Style', Georgia, serif;
   --sans:  'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
   /* ---- metrics ---- */

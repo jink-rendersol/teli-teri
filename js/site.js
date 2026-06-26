@@ -263,6 +263,103 @@
     });
   }
 
+  /* ---- home 대표작 — 한 섹션 안 좌우 캐러셀 ----
+     세로 덱 스냅과 충돌 없이: 가로 스와이프/화살표/←→ 만 캐러셀이 갖고,
+     세로 제스처는 preventDefault 하지 않아 그대로 덱으로 통과시킨다. */
+  function initWorksCarousel() {
+    var panel = document.querySelector('.panel--works');
+    if (!panel) return;
+    var track = panel.querySelector('[data-works-track]');
+    var vp = panel.querySelector('[data-works-viewport]');
+    var slides = Array.prototype.slice.call(panel.querySelectorAll('.works__slide'));
+    if (!track || !vp || slides.length < 2) return;
+    var prev = panel.querySelector('[data-works-prev]');
+    var next = panel.querySelector('[data-works-next]');
+    var curEl = panel.querySelector('[data-works-cur]');
+    var totEl = panel.querySelector('[data-works-total]');
+    var i = 0;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    if (totEl) totEl.textContent = pad(slides.length);
+
+    function paint() {
+      track.style.transition = '';
+      track.style.transform = 'translateX(' + (-i * 100) + '%)';
+      if (curEl) curEl.textContent = pad(i + 1);
+      if (prev) prev.toggleAttribute('disabled', i <= 0);
+      if (next) next.toggleAttribute('disabled', i >= slides.length - 1);
+    }
+    function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); paint(); schedule(); }
+    if (prev) prev.addEventListener('click', function () { go(i - 1); });
+    if (next) next.addEventListener('click', function () { go(i + 1); });
+
+    /* 자동 넘김 — 3초마다 다음 작품으로(끝에서 처음으로 순환).
+       화면에 보일 때만 돌고, 호버·터치 중에는 멈춘다. 어떤 조작이든 타이머를 리셋. */
+    var AUTO = 3000, timer = null, visible = false, paused = false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function schedule() {
+      stopTimer();
+      if (reduce || !visible || paused || slides.length < 2) return;
+      timer = setTimeout(function () { go(i + 1 >= slides.length ? 0 : i + 1); }, AUTO);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          visible = en.isIntersecting && en.intersectionRatio >= 0.5;
+          visible ? schedule() : stopTimer();
+        });
+      }, { threshold: [0, 0.5, 1] }).observe(panel);
+    } else { visible = true; schedule(); }
+    vp.addEventListener('mouseenter', function () { paused = true; stopTimer(); });
+    vp.addEventListener('mouseleave', function () { paused = false; schedule(); });
+
+    // ←/→ 키 — 이 패널이 화면 중앙에 있을 때만 (덱의 ↑/↓ 와 역할 분리)
+    function inView() {
+      var r = panel.getBoundingClientRect();
+      var mid = window.innerHeight * 0.5;
+      return r.top < mid && r.bottom > mid;
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!panel.isConnected || !inView()) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(i + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(i - 1); }
+    }, true);
+
+    // 터치 스와이프 — 가로만 잡고 세로는 통과
+    var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, dragging = false;
+    vp.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      dx = dy = 0; axis = null; dragging = true;
+      stopTimer();
+    }, { passive: true });
+    vp.addEventListener('touchmove', function (e) {
+      if (!dragging) return;
+      dx = e.touches[0].clientX - sx; dy = e.touches[0].clientY - sy;
+      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis === 'x') {
+        e.preventDefault();
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(calc(' + (-i * 100) + '% + ' + dx + 'px))';
+      }
+    }, { passive: false });
+    vp.addEventListener('touchend', function () {
+      if (!dragging) return;
+      dragging = false;
+      if (axis === 'x') {
+        var th = Math.min(80, vp.clientWidth * 0.12);
+        if (dx <= -th) go(i + 1);
+        else if (dx >= th) go(i - 1);
+        else { paint(); schedule(); }
+      } else { schedule(); }
+      axis = null;
+    });
+
+    paint();
+  }
+
   /* ---- consulting — Typeform형 한 질문씩 흐름 ---- */
   function initTypeform() {
     var root = document.querySelector('[data-tf]');
@@ -484,6 +581,7 @@
     initLightbox();
     initForm();
     initHomeDeck();
+    initWorksCarousel();
     initTypeform();
   });
 })();

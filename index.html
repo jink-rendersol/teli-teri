@@ -31,7 +31,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" />
 <link rel="preload" as="image" href="photo-05.jpg" fetchpriority="high" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -166,6 +165,23 @@
   margin-inline: auto;
   text-wrap: balance;
 }
+/* 타이핑 효과 — 패널 진입 시 한 글자씩. 깜빡이는 가는 커서. */
+.manifesto p.is-typing { text-wrap: nowrap; }
+.type-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  margin-left: 0.04em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  opacity: 0.55;
+  animation: caretBlink 1.05s steps(1) infinite;
+}
+.type-caret.is-done { animation-duration: 1.3s; opacity: 0.32; }
+@keyframes caretBlink { 0%, 50% { opacity: 0.55; } 50.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .type-caret { display: none; }
+}
 
 /* 3–5) featured pieces — 한 화면에 한 작품. 단일 재사용 컴포넌트.
    노션 이미지는 비율 정보가 없으므로, 로드 시 실제 비율을 측정해
@@ -186,8 +202,6 @@
   position: static; width: auto; height: auto;
   max-width: 100%; max-height: var(--piece-h);
   object-fit: contain; display: block;
-  /* 벽에 건 작품처럼 — 보이는 이미지 외곽만 따라가는 절제된 그림자 */
-  filter: drop-shadow(0 26px 42px color-mix(in oklab, var(--fg) 22%, transparent));
 }
 .piece__cap {
   display: grid; grid-template-columns: 1fr auto; align-items: baseline;
@@ -200,10 +214,10 @@
 
 /* --- 비율별 자동 적응 (data-orient, JS가 부여) --- */
 /* 가로형: 큰 이미지 + 캡션 아래 (기본) */
-.piece[data-orient="landscape"] { --piece-h: clamp(300px, 60vh, 660px); }
+.piece[data-orient="landscape"] { --piece-h: clamp(280px, 52vh, 600px); }
 
 /* 정사각: 폭을 줄여 중앙에 — 가로로 퍼지지 않게 */
-.piece[data-orient="square"] { max-width: 940px; --piece-h: clamp(280px, 54vh, 600px); }
+.piece[data-orient="square"] { max-width: 940px; --piece-h: clamp(260px, 48vh, 560px); }
 .piece[data-orient="square"] .piece__media { max-width: 740px; margin-inline: auto; }
 
 /* 세로형: 이미지와 캡션을 2단으로 — 좌우 빈 여백 대신 텍스트가 곁에 */
@@ -213,13 +227,48 @@
   grid-template-columns: auto minmax(260px, 0.9fr);
   gap: clamp(28px, 4vw, 76px);
   align-items: center;
-  --piece-h: clamp(320px, 66vh, 600px);
+  --piece-h: clamp(300px, 58vh, 560px);
 }
 .piece[data-orient="portrait"] .piece__media { justify-content: flex-start; }
 .piece[data-orient="portrait"] .piece__cap {
   grid-template-columns: 1fr; align-items: start; gap: 12px; margin-top: 0;
 }
 .piece[data-orient="portrait"] .piece__meta { text-align: left; white-space: normal; }
+
+/* 3) 대표작 캐러셀 — 한 섹션 안에서 좌우로 한 점씩.
+   세로 덱 스냅과 충돌하지 않게: 가로(스와이프/화살표)만 캐러셀이 갖고,
+   세로 제스처는 그대로 덱으로 통과시킨다. */
+/* 고정 nav(--nav-h)가 상단을 덮으므로, 보이는 영역 기준으로 콘텐츠가
+   가운데 오도록 위쪽에 nav 높이만큼을 더해 균형을 잡는다(상단 잘림·하단 여백 해소). */
+.panel--works { padding-top: calc(var(--nav-h) + clamp(14px, 2.6vh, 32px)); padding-bottom: clamp(14px, 2.6vh, 32px); }
+.works {
+  width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: var(--gutter);
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 28px);
+}
+.works__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.works__nav { display: flex; align-items: center; gap: 14px; }
+.works__count { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.works__count b { color: var(--fg); font-weight: 500; }
+.works__arr {
+  -webkit-appearance: none; appearance: none; background: none; border: 0; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 50%; color: var(--fg);
+  font-size: 22px; line-height: 1; display: grid; place-items: center;
+  transition: background 0.2s, opacity 0.2s;
+}
+.works__arr:hover { background: color-mix(in oklab, var(--fg) 7%, transparent); }
+.works__arr[disabled] { opacity: 0.26; cursor: default; }
+.works__viewport { position: relative; flex: 1; min-height: 0; overflow-x: clip; overflow-y: visible; }
+.works__track {
+  display: flex; height: 100%;
+  transition: transform 0.62s cubic-bezier(0.4, 0, 0.1, 1);
+  will-change: transform;
+}
+.works__slide {
+  flex: 0 0 100%; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.works__slide .piece { padding-inline: 0; }
 
 /* 6–8) outro — 전체 작업 · 맺음 · About 랜딩 푸터를 각 한 화면으로 분리 */
 .panel--list .windex { padding-block: 0; border-top: 0; }
@@ -319,13 +368,28 @@
 .deck-nav button:hover .deck-nav__lab,
 .deck-nav button.is-on .deck-nav__lab { opacity: 1; transform: translateY(-50%) translateX(0); }
 
+/* 태블릿·모바일: 대표작 캐러셀을 보이는 영역 정중앙에.
+   헤더(Selected Works·화살표)는 흐름에 두되, 헤더+이미지+캡션을 하나의 그룹으로
+   패널 중앙에 정렬한다(절대배치 없이 → 겹침 방지, 위·아래 균형). 뷰포트는 콘텐츠
+   높이만큼만 차지하고, 트랙/슬라이드는 가장 큰 슬라이드 기준 높이로 묶인다. */
+@media (max-width: 1024px) {
+  .works { justify-content: center; }
+  .works__viewport { flex: 0 1 auto; min-height: 0; }
+  .works__track { height: auto; align-items: center; }
+  .works__slide { height: auto; }
+  .piece, .piece[data-orient] { --piece-h: clamp(260px, 46vh, 480px); }
+}
+
 @media (max-width: 860px) {
   /* 모바일: 패널 하나가 항상 한 화면에 들어오도록 이미지·패딩을 낮춰 내부 스크롤(스냅 깨짐) 방지.
      모든 비율을 단일 컬럼으로 접고 높이 상한만 낮춘다(2단 세로형 → 1단). */
   .panel { padding-block: clamp(20px, 3.4vh, 52px); }
+  /* 대표작 패널: 헤더가 고정 nav에 가리지 않게 위 패딩은 nav 높이만큼 유지하되,
+     아래 빈 여백은 이미지를 키워(아래 --piece-h) 빈 공간 자체를 줄여서 해소한다. */
+  .panel--works { padding-top: calc(var(--nav-h) + clamp(8px, 1.4vh, 16px)); padding-bottom: clamp(8px, 1.4vh, 16px); }
   .piece, .piece[data-orient] {
     display: block; max-width: 100%;
-    --piece-h: clamp(240px, 44vh, 440px);
+    --piece-h: clamp(280px, 56vh, 520px);
   }
   .piece[data-orient="square"] .piece__media,
   .piece[data-orient="portrait"] .piece__media { max-width: 100%; margin-inline: auto; justify-content: center; }
@@ -388,52 +452,68 @@
   <!-- 02 · MANIFESTO -->
   <section class="panel manifesto wrap" data-nav="Statement">
     <span class="eyebrow manifesto__kicker reveal">Intelligence of Interior Design</span>
-    <p class="reveal" data-delay="80">공간을 꾸미기 전에,<br>삶을 읽습니다.</p>
+    <p data-typing data-lines="공간을 꾸미기 전에,|삶을 읽습니다.">공간을 꾸미기 전에,<br>삶을 읽습니다.</p>
   </section>
 
-  <!-- 03 · PIECE 01 -->
-  <section class="panel" data-nav="한남 레지던스">
-    <article class="piece reveal">
-      <div class="piece__media">
-        <div class="photo has-img" data-label="Hannam Residence"><img src="photo-01.jpg" alt="한남 레지던스 — 소파와 식물이 놓인 여백 중심의 거실" loading="lazy" decoding="async" /></div>
+  <!-- 03 · 대표작 — 한 섹션 안 캐러셀 (좌우로 한 점씩) -->
+  <section class="panel panel--works" data-nav="대표작">
+    <div class="works reveal">
+      <div class="works__head">
+        <span class="eyebrow">Selected Works</span>
+        <div class="works__nav">
+          <button type="button" class="works__arr" data-works-prev aria-label="이전 작품">‹</button>
+          <span class="works__count"><b data-works-cur>01</b> / <span data-works-total>03</span></span>
+          <button type="button" class="works__arr" data-works-next aria-label="다음 작품">›</button>
+        </div>
       </div>
-      <div class="piece__cap">
-        <h2 class="piece__title">한남 레지던스</h2>
-        <span class="piece__meta">Residence · 한남동 · 198㎡ · 2024</span>
-        <p class="piece__note">창의 깊이를 다시 그리고 바닥과 벽을 하나의 톤으로 이었습니다. 가구를 줄여 빛이 머물 자리를 남겼습니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
-      </div>
-    </article>
-  </section>
+      <div class="works__viewport" data-works-viewport>
+        <div class="works__track" data-works-track>
 
-  <!-- 04 · PIECE 02 -->
-  <section class="panel" data-nav="성수 아틀리에">
-    <article class="piece reveal">
-      <div class="piece__media">
-        <div class="photo has-img" data-label="Seongsu Atelier Cafe"><img src="photo-03.jpg" alt="성수 아틀리에 카페 — 코브 조명이 흐르는 정적인 복도" loading="lazy" decoding="async" /></div>
-      </div>
-      <div class="piece__cap">
-        <h2 class="piece__title">성수 아틀리에 카페</h2>
-        <span class="piece__meta">Cafe · 성수동 · 132㎡ · 2023</span>
-        <p class="piece__note">노출 콘크리트와 따뜻한 오크, 작은 황동의 디테일. 마감을 덜어 재료 본연의 질감이 손님을 맞이합니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
-      </div>
-    </article>
-  </section>
+          <div class="works__slide">
+            <article class="piece">
+              <div class="piece__media">
+                <div class="photo has-img" data-label="Hannam Residence"><img src="photo-01.jpg" alt="한남 레지던스 — 소파와 식물이 놓인 여백 중심의 거실" loading="lazy" decoding="async" /></div>
+              </div>
+              <div class="piece__cap">
+                <h2 class="piece__title">한남 레지던스</h2>
+                <span class="piece__meta">Residence · 한남동 · 198㎡ · 2024</span>
+                <p class="piece__note">창의 깊이를 다시 그리고 바닥과 벽을 하나의 톤으로 이었습니다. 가구를 줄여 빛이 머물 자리를 남겼습니다.</p>
+                <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
+              </div>
+            </article>
+          </div>
 
-  <!-- 05 · PIECE 03 -->
-  <section class="panel" data-nav="삼청 갤러리 오피스">
-    <article class="piece reveal">
-      <div class="piece__media">
-        <div class="photo has-img" data-label="Samcheong Gallery Office"><img src="photo-02.jpg" alt="삼청 갤러리 오피스 — 우드 파티션과 바 테이블이 있는 업무 공간" loading="lazy" decoding="async" /></div>
+          <div class="works__slide">
+            <article class="piece">
+              <div class="piece__media">
+                <div class="photo has-img" data-label="Seongsu Atelier Cafe"><img src="photo-03.jpg" alt="성수 아틀리에 카페 — 코브 조명이 흐르는 정적인 복도" loading="lazy" decoding="async" /></div>
+              </div>
+              <div class="piece__cap">
+                <h2 class="piece__title">성수 아틀리에 카페</h2>
+                <span class="piece__meta">Cafe · 성수동 · 132㎡ · 2023</span>
+                <p class="piece__note">노출 콘크리트와 따뜻한 오크, 작은 황동의 디테일. 마감을 덜어 재료 본연의 질감이 손님을 맞이합니다.</p>
+                <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="works__slide">
+            <article class="piece">
+              <div class="piece__media">
+                <div class="photo has-img" data-label="Samcheong Gallery Office"><img src="photo-02.jpg" alt="삼청 갤러리 오피스 — 우드 파티션과 바 테이블이 있는 업무 공간" loading="lazy" decoding="async" /></div>
+              </div>
+              <div class="piece__cap">
+                <h2 class="piece__title">삼청 갤러리 오피스</h2>
+                <span class="piece__meta">Office · 삼청동 · 240㎡ · 2024</span>
+                <p class="piece__note">업무 공간을 전시처럼 다뤘습니다. 시선이 멈추는 지점마다 여백을 두어 집중과 환기가 교차합니다.</p>
+                <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
+              </div>
+            </article>
+          </div>
+
+        </div>
       </div>
-      <div class="piece__cap">
-        <h2 class="piece__title">삼청 갤러리 오피스</h2>
-        <span class="piece__meta">Office · 삼청동 · 240㎡ · 2024</span>
-        <p class="piece__note">업무 공간을 전시처럼 다뤘습니다. 시선이 멈추는 지점마다 여백을 두어 집중과 환기가 교차합니다.</p>
-        <div class="piece__more"><a href="gallery.html" class="link-arrow">전체 프로젝트 보기 <span class="arrow">→</span></a></div>
-      </div>
-    </article>
+    </div>
   </section>
 
   <!-- 7) 맺음 CTA -->
@@ -535,13 +615,13 @@
         if (cb && cb.meta) idx.textContent = cb.meta;
       }
 
-      // 2) 대표작 3개 — 순서 1–3
+      // 2) 대표작 3개 — 순서 1–3 (캐러셀 슬라이드). 이제 한 패널을 공유하므로
+      //    패널 data-nav 는 "대표작" 으로 두고, 슬라이드 콘텐츠만 교체한다.
       var pieces = document.querySelectorAll('.home-deck .piece');
       var navLabs = document.querySelectorAll('.deck-nav .deck-nav__lab');
-      for (var i = 0; i < pieces.length && i < 3; i++) {
+      Array.prototype.slice.call(pieces).slice(0, 3).forEach(function (el, i) {
         var p = ps[i];
-        if (!p) break;
-        var el = pieces[i];
+        if (!p) return;
         var t = el.querySelector('.piece__title');
         var m = el.querySelector('.piece__meta');
         var n = el.querySelector('.piece__note');
@@ -555,9 +635,7 @@
             function (w, h) { setOrient(el, w, h); });
           ph.setAttribute('data-label', p.title);
         }
-        var panel = el.closest('.panel');
-        if (panel) panel.setAttribute('data-nav', p.title);
-      }
+      });
       // 점 내비 라벨 동기화 (이미 생성돼 있으므로 직접 갱신)
       var panels = document.querySelectorAll('.home-deck > .panel');
       panels.forEach(function (pn, k) {
@@ -565,6 +643,82 @@
       });
     })
     .catch(function () { /* 실패 시 정적 콘텐츠 그대로 */ });
+})();
+</script>
+<script>
+/* 매니페스토 타이핑 — 패널이 화면에 들어오면 한 글자씩.
+   화면을 벗어나면 리셋해, 다시 들어올 때마다 새로 타이핑된다. */
+(function () {
+  var el = document.querySelector('.manifesto p[data-typing]');
+  if (!el) return;
+  var lines = (el.getAttribute('data-lines') || el.textContent).split('|');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 줄들을 [{ch}, ...] 시퀀스로 — 줄 사이에 <br> 토큰
+  var seq = [];
+  lines.forEach(function (ln, li) {
+    if (li) seq.push({ br: true });
+    for (var i = 0; i < ln.length; i++) seq.push({ ch: ln[i] });
+  });
+
+  var caret = document.createElement('span');
+  caret.className = 'type-caret';
+
+  function showFull() {
+    el.innerHTML = lines.join('<br>');
+    el.appendChild(caret);
+    caret.classList.add('is-done');
+  }
+
+  var timer = null, typed = false;
+  function reset() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    typed = false;
+    el.innerHTML = '';
+    el.appendChild(caret);
+    caret.classList.remove('is-done');
+  }
+  function run() {
+    if (typed) return;
+    typed = true;
+    if (reduce) { showFull(); return; }
+    el.classList.add('is-typing');
+    el.innerHTML = '';
+    var holder = document.createElement('span');
+    el.appendChild(holder);
+    el.appendChild(caret);
+    var i = 0;
+    function step() {
+      if (i >= seq.length) {
+        el.classList.remove('is-typing');
+        caret.classList.add('is-done');
+        timer = null;
+        return;
+      }
+      var t = seq[i++];
+      if (t.br) holder.appendChild(document.createElement('br'));
+      else holder.appendChild(document.createTextNode(t.ch));
+      // 쉼표·마침표 뒤, 줄바꿈 전후엔 살짝 쉬어 호흡을 준다
+      var d = 52;
+      var prev = seq[i - 1];
+      if (prev && prev.br) d = 240;
+      else if (prev && /[,.]/.test(prev.ch)) d = 200;
+      timer = setTimeout(step, d);
+    }
+    timer = setTimeout(step, 180);
+  }
+
+  // 초기 상태: 빈 줄 + 커서
+  reset();
+
+  if (!('IntersectionObserver' in window)) { showFull(); return; }
+  var io = new IntersectionObserver(function (ents) {
+    ents.forEach(function (e) {
+      if (e.isIntersecting && e.intersectionRatio >= 0.55) run();
+      else if (!e.isIntersecting) reset();
+    });
+  }, { threshold: [0, 0.55, 1] });
+  io.observe(el.closest('.panel') || el);
 })();
 </script>
 </body>
