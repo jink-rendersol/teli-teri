@@ -451,8 +451,8 @@
 
   <!-- 02 · MANIFESTO -->
   <section class="panel manifesto wrap" data-nav="Statement">
-    <span class="eyebrow manifesto__kicker reveal">Intelligence of Interior Design</span>
-    <p data-typing data-lines="공간을 꾸미기 전에,|삶을 읽습니다.">공간을 꾸미기 전에,<br>삶을 읽습니다.</p>
+    <span class="eyebrow manifesto__kicker reveal" data-content="statement.eyebrow">Intelligence of Interior Design</span>
+    <p data-typing data-content="statement.body" data-lines="공간을 꾸미기 전에,|삶을 읽습니다.">공간을 꾸미기 전에,<br>삶을 읽습니다.</p>
   </section>
 
   <!-- 03 · 대표작 — 한 섹션 안 캐러셀 (좌우로 한 점씩) -->
@@ -520,9 +520,9 @@
   <section class="panel panel--cta" data-nav="상담">
     <section class="closing wrap wrap--wide">
       <div class="closing__inner">
-        <h2 class="reveal">당신의 공간을 함께 그려볼까요.</h2>
+        <h2 class="reveal" data-content="cta.title">당신의 공간을 함께 그려볼까요.</h2>
         <div class="closing__side reveal">
-          <span class="ln">도면 한 장, 사진 한 컷이면 충분합니다.</span>
+          <span class="ln" data-content="cta.line">도면 한 장, 사진 한 컷이면 충분합니다.</span>
           <a href="consulting.html" class="cta-btn">상담 신청<span class="cta-btn__arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -532,8 +532,8 @@
   <!-- 8) About 랜딩 -->
   <section class="panel panel--foot" data-nav="Studio">
     <a class="aboutland reveal" href="about.html">
-      <span class="eyebrow">About the Studio</span>
-      <h2>우리가 공간을<br>대하는 방식</h2>
+      <span class="eyebrow" data-content="studio.eyebrow">About the Studio</span>
+      <h2 data-content="studio.title">우리가 공간을<br>대하는 방식</h2>
       <span class="link-arrow">회사 소개 보기 <span class="arrow">→</span></span>
     </a>
     <div class="aboutland__colophon">
@@ -647,30 +647,29 @@
 </script>
 <script>
 /* 매니페스토 타이핑 — 패널이 화면에 들어오면 한 글자씩.
-   화면을 벗어나면 리셋해, 다시 들어올 때마다 새로 타이핑된다. */
+   화면을 벗어나면 리셋해, 다시 들어올 때마다 새로 타이핑된다.
+   data-lines 가 바뀌면(노션 문구 도착) window.__ttManifestoRefresh() 로 다시 타이핑. */
 (function () {
   var el = document.querySelector('.manifesto p[data-typing]');
   if (!el) return;
-  var lines = (el.getAttribute('data-lines') || el.textContent).split('|');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // 줄들을 [{ch}, ...] 시퀀스로 — 줄 사이에 <br> 토큰
-  var seq = [];
-  lines.forEach(function (ln, li) {
-    if (li) seq.push({ br: true });
-    for (var i = 0; i < ln.length; i++) seq.push({ ch: ln[i] });
-  });
-
   var caret = document.createElement('span');
   caret.className = 'type-caret';
+  var lines = [], seq = [], timer = null, typed = false, inView = false;
 
+  function build() {
+    lines = (el.getAttribute('data-lines') || el.textContent).split('|');
+    seq = [];
+    lines.forEach(function (ln, li) {
+      if (li) seq.push({ br: true });
+      for (var i = 0; i < ln.length; i++) seq.push({ ch: ln[i] });
+    });
+  }
   function showFull() {
     el.innerHTML = lines.join('<br>');
     el.appendChild(caret);
     caret.classList.add('is-done');
   }
-
-  var timer = null, typed = false;
   function reset() {
     if (timer) { clearTimeout(timer); timer = null; }
     typed = false;
@@ -698,7 +697,6 @@
       var t = seq[i++];
       if (t.br) holder.appendChild(document.createElement('br'));
       else holder.appendChild(document.createTextNode(t.ch));
-      // 쉼표·마침표 뒤, 줄바꿈 전후엔 살짝 쉬어 호흡을 준다
       var d = 52;
       var prev = seq[i - 1];
       if (prev && prev.br) d = 240;
@@ -708,17 +706,49 @@
     timer = setTimeout(step, 180);
   }
 
-  // 초기 상태: 빈 줄 + 커서
+  // 노션 문구가 늦게 도착하면 data-lines 갱신 후 호출 → 새 문구로 다시
+  window.__ttManifestoRefresh = function () { build(); reset(); if (inView) run(); };
+
+  build();
   reset();
 
   if (!('IntersectionObserver' in window)) { showFull(); return; }
   var io = new IntersectionObserver(function (ents) {
     ents.forEach(function (e) {
-      if (e.isIntersecting && e.intersectionRatio >= 0.55) run();
+      inView = e.isIntersecting && e.intersectionRatio >= 0.55;
+      if (inView) run();
       else if (!e.isIntersecting) reset();
     });
   }, { threshold: [0, 0.55, 1] });
   io.observe(el.closest('.panel') || el);
+})();
+</script>
+<script>
+/* 홈 문구 — Notion "홈 문구" DB(/api/content)로 STATEMENT·상담·STUDIO 문구 교체.
+   [data-content="키"] 요소에 적용. API 실패/미설정이면 정적 문구 유지. */
+(function () {
+  var els = document.querySelectorAll('[data-content]');
+  if (!els.length) return;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  fetch('/api/content', { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (d) {
+      var c = (d && d.content) || {};
+      els.forEach(function (el) {
+        var key = el.getAttribute('data-content');
+        if (!key || !(key in c)) return;
+        var val = c[key];
+        if (val == null || String(val).trim() === '') return;
+        if (el.hasAttribute('data-typing')) {
+          el.setAttribute('data-lines', String(val).split('\n').join('|'));
+          if (window.__ttManifestoRefresh) window.__ttManifestoRefresh();
+          else el.innerHTML = esc(val).replace(/\n/g, '<br>');
+        } else {
+          el.innerHTML = esc(val).replace(/\n/g, '<br>');
+        }
+      });
+    })
+    .catch(function () { /* 실패 시 정적 문구 유지 */ });
 })();
 </script>
 </body>

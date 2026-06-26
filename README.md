@@ -19,6 +19,7 @@
 - `api/` — Vercel 서버리스 함수 (Notion 연동, 서버 전용)
   - `api/gallery.js` — 갤러리 데이터를 Notion에서 읽어 JSON 반환 (`GET /api/gallery`)
   - `api/consult.js` — 상담 신청을 Notion에 저장 (`POST /api/consult`)
+  - `api/content.js` — 홈 문구를 Notion에서 읽어 반환 (`GET /api/content`)
   - `api/_notion.js` — 공유 Notion 헬퍼 (라우트 아님)
 
 ## 비주얼 시스템
@@ -129,6 +130,22 @@ vercel --prod
 > 우선 이름만 기록합니다. 실제 업로드가 필요하면 Notion File Upload API 또는 Vercel Blob
 > 직접 업로드로 확장할 수 있습니다(코드에 확장 지점 표시).
 
+### 4-b) 홈 문구(키-값) 데이터베이스 스키마
+
+홈 화면의 STATEMENT·상담 유도 문구·STUDIO 문구를 노션에서 편집할 수 있습니다.
+`api/content.js`(`GET /api/content`)가 읽어 홈의 `[data-content="키"]` 요소에 적용하고,
+미설정/실패 시 HTML의 기존 정적 문구가 그대로 보입니다.
+
+| 속성 이름 | 타입 | 비고 |
+|---|---|---|
+| `키` / `Key` | **제목(title)** | 아래 키 값 (그대로 두기) |
+| `값` / `Value` | 텍스트(rich_text) | 실제 문구 — 여기만 수정. 줄바꿈은 Shift+Enter |
+| `설명` | 텍스트 | 무슨 문구인지 메모(선택) |
+
+키 목록: `statement.eyebrow`(STATEMENT 영문 라벨), `statement.body`(큰 문구·타이핑),
+`cta.title`/`cta.line`(하단 상담 유도 2줄), `studio.eyebrow`/`studio.title`(맨 끝 About 안내).
+**키는 그대로 두고 "값"만 고치면** 약 5분 내 홈에 반영됩니다.
+
 ### 5) Vercel 환경변수
 
 `.env.example` 참고. Vercel 대시보드(Settings → Environment Variables) 또는 CLI로 등록:
@@ -137,6 +154,7 @@ vercel --prod
 vercel env add NOTION_TOKEN          # 인테그레이션 시크릿
 vercel env add NOTION_GALLERY_DB_ID  # 갤러리 DB ID
 vercel env add NOTION_CONSULT_DB_ID  # 상담 DB ID
+vercel env add NOTION_CONTENT_DB_ID  # 홈 문구 DB ID
 # (선택) vercel env add NOTION_VERSION   # 기본 2022-06-28
 ```
 
@@ -202,4 +220,5 @@ vercel dev             # http://localhost:3000 — 정적 + /api 동시 구동
 | `NOTION_TOKEN` | Notion 인테그레이션 시크릿 | ✅ |
 | `NOTION_GALLERY_DB_ID` | 갤러리(프로젝트) DB ID | 갤러리 연동 시 |
 | `NOTION_CONSULT_DB_ID` | 상담 신청 DB ID | 상담 저장 시 |
+| `NOTION_CONTENT_DB_ID` | 홈 문구(키-값) DB ID | 홈 문구 편집 시 |
 | `NOTION_VERSION` | Notion API 버전(기본 `2022-06-28`) | ❌ |

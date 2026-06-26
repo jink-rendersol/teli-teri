@@ -1,0 +1,163 @@
+
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About 증축 시안 — teli teri</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root{
+    --bg:oklch(98.2% 0.004 95);
+    --raise:oklch(96.4% 0.005 95);
+    --fg:oklch(22% 0.012 70);
+    --muted:oklch(48% 0.010 70);
+    --faint:oklch(64% 0.008 70);
+    --hairline:oklch(89% 0.006 95);
+    --accent:oklch(50% 0.052 50);
+    --serif:'Iowan Old Style','Charter',Georgia,'Noto Serif KR',serif;
+    --sans:'Pretendard Variable',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:var(--sans);line-height:1.7;word-break:keep-all;
+    font-weight:380;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding-inline:clamp(20px,5vw,72px)}
+  .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .sec-no{display:flex;align-items:baseline;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+  .sec-no .n{font-family:var(--serif);font-size:15px;color:var(--accent)}
+  .sec-no .t{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+
+  .pv{background:var(--fg);color:var(--bg);text-align:center;padding:11px 16px;font-size:12.5px;letter-spacing:.02em}
+  .pv b{font-weight:600}
+
+  .scene{padding-block:clamp(56px,8vw,110px);border-top:1px solid var(--hairline)}
+  .scene__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+  .scene__media{position:relative;aspect-ratio:4/5;background:var(--raise);border:1px solid var(--hairline);overflow:hidden;display:grid;place-items:center}
+  .scene__media .ph{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  .scene__pull{font-family:var(--serif);font-weight:500;font-size:clamp(24px,3vw,40px);line-height:1.3;letter-spacing:-0.02em}
+  .scene__pull em{font-style:italic;color:var(--accent)}
+  .scene__body{color:var(--muted);font-size:clamp(15px,1.4vw,18px);line-height:1.8;margin-top:1.4em;max-width:48ch}
+  .scene__body strong{color:var(--fg);font-weight:500}
+
+  .films{padding-block:clamp(56px,8vw,110px);border-top:1px solid var(--hairline)}
+  .films__head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:16px;margin-bottom:clamp(28px,4vw,48px)}
+  .films__head h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.4vw,46px);letter-spacing:-0.02em}
+  .films__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,32px)}
+  .film{display:block;cursor:pointer}
+  .film__thumb{position:relative;aspect-ratio:16/10;background:var(--raise);border:1px solid var(--hairline);overflow:hidden;display:grid;place-items:center;transition:border-color .4s ease}
+  .film:hover .film__thumb{border-color:color-mix(in oklab,var(--fg) 30%,transparent)}
+  .film__play{width:48px;height:48px;border-radius:50%;border:1px solid var(--faint);display:grid;place-items:center;transition:.4s ease;background:color-mix(in oklab,var(--bg) 60%,transparent)}
+  .film__play::after{content:"";display:block;width:0;height:0;border-left:13px solid var(--fg);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+  .film:hover .film__play{border-color:#ff0033}
+  .film:hover .film__play::after{border-left-color:#ff0033}
+  .film__lbl{position:absolute;left:12px;top:11px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+  .film__t{font-family:var(--serif);font-weight:500;font-size:clamp(17px,1.5vw,20px);line-height:1.32;letter-spacing:-0.01em;margin-top:16px}
+  .film__d{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:9px;max-width:34ch}
+  .films__cta{margin-top:clamp(32px,4vw,52px)}
+  .yt-go{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);padding-bottom:3px;border-bottom:1px solid var(--hairline);transition:.35s}
+  .yt-go svg{width:19px;height:19px}
+  .yt-go .m{fill:var(--muted);transition:.35s}
+  .yt-go:hover{border-color:color-mix(in oklab,var(--fg) 34%,transparent)}
+  .yt-go:hover .m{fill:#ff0033}
+
+  .notes{padding-block:clamp(56px,8vw,110px);border-top:1px solid var(--hairline)}
+  .notes__head{margin-bottom:clamp(28px,4vw,48px)}
+  .notes__head h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.4vw,46px);letter-spacing:-0.02em}
+  .notes__head p{color:var(--muted);font-size:clamp(15px,1.4vw,18px);max-width:50ch;margin-top:14px}
+  .notes__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(28px,4vw,56px)}
+  .note{padding-top:24px;border-top:1px solid var(--fg)}
+  .note__q{font-family:var(--serif);font-weight:500;font-size:clamp(19px,2vw,25px);line-height:1.3;letter-spacing:-0.01em}
+  .note__a{color:var(--muted);font-size:14.5px;line-height:1.72;margin-top:14px}
+  .note__a strong{color:var(--fg);font-weight:500}
+
+  footer.note-foot{padding:48px 0 72px;border-top:1px solid var(--hairline);color:var(--faint);font-size:12px;letter-spacing:.04em}
+
+  @media (max-width:860px){
+    .scene__grid{grid-template-columns:1fr;gap:28px}
+    .films__grid{grid-template-columns:1fr;gap:32px}
+    .notes__grid{grid-template-columns:1fr;gap:0}
+    .note{margin-top:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="pv">About <b>증축 시안</b> — 미술관 톤 미리보기 · 실제 사진/영상 자리는 라벨 플레이스홀더입니다</div>
+
+<section class="scene">
+  <div class="wrap">
+    <div class="sec-no"><span class="n">01.5</span><span class="t">메이커의 손</span></div>
+    <div class="scene__grid">
+      <div class="scene__media"><span class="ph">작업 — Festool · 손 · 작업실</span></div>
+      <div>
+        <p class="scene__pull">도면 앞에서 멈추지 않고,<br>직접 <em>손</em>으로 만들고 고치며<br>공간을 익혔습니다.</p>
+        <p class="scene__body">오래전 아버지와 함께 낡은 집 한 채를 1년 넘게 되살린 시간이 원점입니다. 썩어 내려앉은 문틀을 잘라 다시 세우고, 새는 물을 막고 바닥을 다시 잡으며 <strong>공간은 손과 시간으로 되살아난다</strong>는 믿음이 자랐습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="films">
+  <div class="wrap">
+    <div class="sec-no"><span class="n">05</span><span class="t">영상으로</span></div>
+    <div class="films__head">
+      <h2>일하는 모습을, 직접 보세요</h2>
+      <span class="eyebrow">YouTube · @designerjinsun</span>
+    </div>
+    <div class="films__grid">
+      <a class="film">
+        <div class="film__thumb"><span class="film__lbl">Film 01</span><span class="film__play"></span></div>
+        <div class="film__t">구축 셀프 인테리어,<br>절대 하지 말 것 다섯</div>
+        <div class="film__d">발코니 확장부터 셀프 철거까지 — 현장이 알려주는 다섯 가지 경고.</div>
+      </a>
+      <a class="film">
+        <div class="film__thumb"><span class="film__lbl">Film 02</span><span class="film__play"></span></div>
+        <div class="film__t">다시, 바닥에서<br>도약하다</div>
+        <div class="film__d">17년 차 메이커가 낡은 집을 되살리며 시작한 생활 디자인 연구소 이야기.</div>
+      </a>
+      <a class="film">
+        <div class="film__thumb"><span class="film__lbl">Film 03</span><span class="film__play"></span></div>
+        <div class="film__t">가구 디자이너의<br>시선으로 공간을 보다</div>
+        <div class="film__d">손으로 만드는 사람이 구조와 동선을 먼저 읽는 방식.</div>
+      </a>
+    </div>
+    <div class="films__cta">
+      <a class="yt-go" href="https://www.youtube.com/@designerjinsun" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="m" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+        채널에서 더 많은 현장 보기 →
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="notes">
+  <div class="wrap">
+    <div class="sec-no"><span class="n">06</span><span class="t">노트</span></div>
+    <div class="notes__head">
+      <h2>인테리어를 보는 눈</h2>
+      <p>화려한 말보다, 보이지 않는 곳의 원칙. 텔리테리가 현장에서 지키는 생각을 짧게 적어둡니다.</p>
+    </div>
+    <div class="notes__grid">
+      <div class="note">
+        <p class="note__q">방수는 양자컴퓨터가 아닙니다</p>
+        <p class="note__a">정석대로 시공한 방수는 과한 방수제보다 오히려 <strong>안전하고 안정적</strong>입니다. 필요한 만큼, 정확하게.</p>
+      </div>
+      <div class="note">
+        <p class="note__q">철거는 버리는 일이 아닙니다</p>
+        <p class="note__a">모든 공정의 시작입니다. 잘못 건드리면 <strong>구조·배관·전기</strong>가 줄줄이 흔들립니다.</p>
+      </div>
+      <div class="note">
+        <p class="note__q">순서보다, 오염 관리</p>
+        <p class="note__a">가구가 먼저냐 도배가 먼저냐보다 — 공정 사이의 오염을 얼마나 꼼꼼히 막느냐가 <strong>마감을 가릅니다</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="note-foot"><div class="wrap">증축 시안 · 실제 도입 시 영상·노트는 노션 데이터베이스로 직접 관리하도록 연결 예정</div></footer>
+
+</body>
+</html>
