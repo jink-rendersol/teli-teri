@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
-<link rel="preload" as="image" href="photo-05.jpg" fetchpriority="high" />
+<link rel="preload" as="image" href="photo-01.jpg" fetchpriority="high" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
 <link rel="stylesheet" href="css/site.css" />
@@ -92,9 +92,11 @@
 /* 덱 컨테이너: 자체 스크롤 + 세로 스냅 (바가 겹치므로 풀하이트) */
 .home-deck {
   position: relative;
-  height: 100dvh;
+  height: 100dvh; /* 패널이 항상 현재 뷰포트를 꽉 채우게 dvh 유지. 리사이즈 시 어긋나는 scrollTop은
+                     JS ResizeObserver가 paint 전에 현재 패널로 재정렬한다(initHomeDeck). */
   overflow-y: auto;
   overflow-x: hidden;
+  overflow-anchor: none; /* 리플로우 시 브라우저가 scrollTop을 몰래 밀어 스냅을 깨는 것 방지 */
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
@@ -117,6 +119,9 @@
 .panel--cover { padding: 0; justify-content: stretch; }
 .cover__media { position: absolute; inset: 0; overflow: hidden; }
 .cover__media .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 커버: 로딩 중엔 빈(브랜드 톤) 배경, 이미지는 준비되면 페이드인 — 엉뚱한 사진이 떴다 바뀌지 않게 */
+.panel--cover .photo { background: linear-gradient(165deg, var(--ph-3) 0%, var(--ph-1) 55%, var(--ph-2) 100%); }
+.panel--cover .photo > img { opacity: 0; transition: opacity 0.9s ease; }
 .cover__scrim {
   position: absolute; inset: 0; z-index: 1;
   background:
@@ -439,7 +444,7 @@
   <!-- 01 · COVER -->
   <section class="panel panel--cover" data-nav="Cover">
     <div class="cover__media">
-      <div class="photo has-img" data-label="Hannam Residence — Living, 2024"><img src="photo-05.jpg" alt="한남 레지던스 거실 — 따뜻한 화이트 톤과 코브 조명의 거실 전경" fetchpriority="high" decoding="async" /></div>
+      <div class="photo has-img" data-label="Hannam Residence — Living, 2024"><img alt="" fetchpriority="high" decoding="async" /></div>
       <div class="cover__scrim"></div>
     </div>
     <div class="cover__bar">
@@ -577,7 +582,12 @@
   function swapImg(img, src, alt, cb) {
     if (!img || !src) return;
     var pre = new Image();
-    pre.onload = function () { img.src = src; if (alt) img.alt = alt; if (cb) cb(pre.naturalWidth, pre.naturalHeight); };
+    pre.onload = function () {
+      img.src = src; if (alt) img.alt = alt;
+      // 빈 배경 위로 이미지가 부드럽게 떠오르게 페이드인
+      requestAnimationFrame(function () { img.style.opacity = '1'; });
+      if (cb) cb(pre.naturalWidth, pre.naturalHeight);
+    };
     pre.src = src;
   }
   function locShort(loc) { var w = String(loc || '').trim().split(/\s+/); return w[w.length - 1] || ''; }
@@ -642,7 +652,11 @@
         if (navLabs[k]) navLabs[k].textContent = pn.getAttribute('data-nav') || '';
       });
     })
-    .catch(function () { /* 실패 시 정적 콘텐츠 그대로 */ });
+    .catch(function () {
+      // API 실패 — 커버가 빈 채로 남지 않게 로컬 사진으로 페이드인
+      var img = document.querySelector('.panel--cover .photo img');
+      if (img && !img.getAttribute('src')) swapImg(img, 'photo-01.jpg', '텔리테리 인테리어 — 한남 레지던스 거실');
+    });
 })();
 </script>
 <script>
