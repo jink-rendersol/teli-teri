@@ -105,6 +105,10 @@
 .intro__cap-meta { display:flex; align-items:baseline; flex-wrap:wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
 .intro__cap-meta .k { color: var(--faint); font-size: 10.5px; letter-spacing:.14em; text-transform:uppercase; margin-right: 7px; }
 .intro__cap-meta .sep { color: var(--hairline); }
+/* hero is always above-the-fold — exempt from scroll-reveal gating so the
+   credit line shows on load (the reveal observer's bottom -8% margin would
+   otherwise keep this cap hidden until the user scrolls) */
+.intro__cap.reveal { opacity:1; transform:none; transition:none; }
 
 /* quiet scroll cue */
 .intro-hero__scroll { display:flex; align-items:center; gap:9px; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); }
