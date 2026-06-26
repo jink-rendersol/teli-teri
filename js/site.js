@@ -582,6 +582,44 @@
       }
     });
 
+    // ---- 마우스 휠 / 터치 스와이프로 이전·다음 ----
+    function blocked() { return submitting || qs[i].hasAttribute('data-done'); }
+    function scrollable(el) {
+      if (!el) return false;
+      var oy = getComputedStyle(el).overflowY;
+      return (oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 2;
+    }
+    // dir>0: 다음(아래) / dir<0: 이전(위). 내부 스크롤 여지가 있으면 그쪽을 먼저 쓰게 false.
+    function atEdge(el, dir) {
+      if (!scrollable(el)) return true;
+      return dir > 0 ? (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) : (el.scrollTop <= 2);
+    }
+    var wheelLock = false, wheelIdle = null;
+    root.addEventListener('wheel', function (e) {
+      if (blocked() || Math.abs(e.deltaY) < 12) return;
+      var dir = e.deltaY > 0 ? 1 : -1;
+      if (!atEdge(qs[i], dir)) return;             // 패널 안에서 스크롤할 게 남았으면 양보
+      e.preventDefault();
+      clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(function () { wheelLock = false; }, 220); // 스크롤이 멈춰야 다음 단계 허용
+      if (wheelLock) return;
+      wheelLock = true;
+      if (dir > 0) next(); else prev();
+    }, { passive: false });
+
+    var swY = null, swScroll = false;
+    root.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0]; swY = t.clientY; swScroll = scrollable(qs[i]);
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (swY === null) return;
+      var dy = e.changedTouches[0].clientY - swY; swY = null;
+      if (blocked() || Math.abs(dy) < 50) return;
+      var dir = dy < 0 ? 1 : -1;                    // 위로 스와이프 = 다음
+      if (swScroll && !atEdge(qs[i], dir)) return;
+      if (dir > 0) next(); else prev();
+    }, { passive: true });
+
     window.addEventListener('resize', layout);
     layout();
   }
