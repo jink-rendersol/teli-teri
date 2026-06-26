@@ -261,6 +261,19 @@
       else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
       else if (e.key === 'End') { e.preventDefault(); goTo(panels.length - 1); }
     });
+    // 하단 여백 버그: OD 미리보기는 다른 탭으로 가면 Home 패널을 display:none 으로 숨겼다가
+    // 돌아오면 같은 크기로 다시 보여준다. 이때 scroll-snap 상태가 풀려 scrollTop 이 패널
+    // 경계와 어긋난 채 남아 하단에 여백이 생긴다. 사후 보정은 어긋난 프레임이 먼저 그려져
+    // 튕김이 보이므로, 탭 복귀 시 그냥 맨 위(0)로 되돌린다 — 0 은 항상 유효한 패널 경계라
+    // 어긋날 여백이 없고, 커버부터 다시 보게 된다.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && deck.isConnected && deck.scrollTop !== 0) {
+        var sb = deck.style.scrollBehavior;
+        deck.style.scrollBehavior = 'auto';
+        deck.scrollTop = 0;
+        deck.style.scrollBehavior = sb;
+      }
+    });
   }
 
   /* ---- home 대표작 — 한 섹션 안 좌우 캐러셀 ----

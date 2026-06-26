@@ -92,8 +92,8 @@
 /* 덱 컨테이너: 자체 스크롤 + 세로 스냅 (바가 겹치므로 풀하이트) */
 .home-deck {
   position: relative;
-  height: 100dvh; /* 패널이 항상 현재 뷰포트를 꽉 채우게 dvh 유지. 리사이즈 시 어긋나는 scrollTop은
-                     JS ResizeObserver가 paint 전에 현재 패널로 재정렬한다(initHomeDeck). */
+  height: 100dvh; /* 패널이 항상 현재 뷰포트를 꽉 채우게 dvh 유지. 탭 복귀 시 어긋나는
+                     scrollTop은 initHomeDeck이 맨 위로 되돌린다. */
   overflow-y: auto;
   overflow-x: hidden;
   overflow-anchor: none; /* 리플로우 시 브라우저가 scrollTop을 몰래 밀어 스냅을 깨는 것 방지 */
