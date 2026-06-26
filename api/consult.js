@@ -147,6 +147,38 @@ async function readBody(req) {
   }
 }
 
+// 새 상담 알림 — CONSULT_WEBHOOK_URL(Slack/Discord 등) 이 있으면 요약을 보냄.
+// Slack 은 {text}, Discord 는 {content} 를 읽으므로 둘 다 담아 호환.
+async function notifyWebhook(data) {
+  const url = process.env.CONSULT_WEBHOOK_URL;
+  if (!url) return;
+  const L = [];
+  function add(label, v) { if (v != null && String(v).trim() !== '') L.push(label + ': ' + String(v).trim()); }
+  add('이름', data.name);
+  add('연락처', data.phone);
+  add('이메일', data.email);
+  const space = [data.spaceType, data.area, data.rooms && ('방 ' + data.rooms), data.bathrooms && ('화장실 ' + data.bathrooms)]
+    .filter(function (x) { return x && String(x).trim(); }).join(' · ');
+  add('공간', space);
+  add('주소', data.address);
+  add('예산', data.budget);
+  add('착공 희망', data.startDate);
+  add('통화 가능', data.callTime);
+  add('첨부', data.attachment);
+  if (data.memo) add('메모', data.memo);
+  const msg = '🔔 새 상담 신청\n' + L.join('\n');
+  const ctrl = new AbortController();
+  const t = setTimeout(function () { ctrl.abort(); }, 4000);
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: msg, content: msg }),
+      signal: ctrl.signal,
+    });
+  } finally { clearTimeout(t); }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -172,6 +204,9 @@ module.exports = async function handler(req, res) {
       method: 'POST',
       body: { parent: { database_id: dbId }, properties: properties },
     });
+
+    // 알림(설정돼 있으면) — 실패해도 제출 자체는 성공 처리
+    await notifyWebhook(data).catch(function (e) { console.error('[consult] 웹훅 실패', e && e.message); });
 
     return res.status(200).json({ ok: true, id: page.id });
   } catch (e) {
