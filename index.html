@@ -85,9 +85,16 @@
 <style>
 /* ===== Home — 한 장씩 넘기는 풀스크린 미술관 덱 ===== */
 
+/* 디아망 회벽 톤 — 따뜻한 그레이지. 덱 배경과 네비가 같은 변수를 공유해 톤을 맞춘다. */
+:root { --plaster: oklch(96.8% 0.0055 85); }
+
 /* 홈에서만: 상단 바가 풀하이트 덱 위에 겹쳐 떠서, 커버 이미지가
-   바 뒤까지 끝까지 이어진다(심리스). 이 오버라이드는 index.html 전용. */
-.nav { position: fixed; left: 0; right: 0; border-bottom: none; }
+   바 뒤까지 끝까지 이어진다(심리스). 이 오버라이드는 index.html 전용.
+   스크롤된(프로스티드) 상태의 바 배경을 회벽 그레이지 톤으로 맞춘다. */
+.nav {
+  position: fixed; left: 0; right: 0; border-bottom: none;
+  background: color-mix(in oklab, var(--plaster) 84%, transparent);
+}
 
 /* 덱 컨테이너: 자체 스크롤 + 세로 스냅 (바가 겹치므로 풀하이트) */
 .home-deck {
@@ -101,6 +108,19 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  /* 디아망 벽지 질감 — 따뜻한 그레이지 바탕 + 촘촘한 잔 알갱이 스페클(석분) + 옅은 구름 얼룩.
+     배경은 스크롤 컨테이너 박스(=뷰포트)에 고정돼, 콘텐츠가 스크롤돼도 벽은 머문다.
+     투명한 패널들엔 이 벽이 비치고, 풀이미지 커버 패널은 그대로 덮는다. */
+  background-color: var(--plaster);
+  background-image:
+    /* 1) 촘촘한 잔 알갱이 스페클 (높은 주파수) — 디아망의 핵심 텍스처 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='0.42'/%3E%3C/svg%3E"),
+    /* 2) 중간 결 그레인 — 밀도를 더해 평면 느낌 제거 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.12'/%3E%3C/svg%3E"),
+    /* 3) 아주 옅은 구름 얼룩 (낮은 주파수) — 손으로 바른 듯한 은은한 톤 변화 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.05'/%3E%3C/svg%3E");
+  background-size: 140px 140px, 90px 90px, 600px 600px;
+  background-repeat: repeat, repeat, repeat;
 }
 .home-deck::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
@@ -408,6 +428,8 @@
   /* 좁은 폭에선 커버 바 텍스트와 가운데 "Scroll" 힌트가 겹쳐 — 터치 환경이라 힌트는 숨김 */
   .cover__hint { display: none; }
   .cover__bar { padding-bottom: clamp(20px, 4vh, 32px); }
+  /* 모바일 드롭다운 메뉴 패널도 회벽 그레이지 톤으로 통일 */
+  .nav__links { background: var(--plaster); }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-deck { scroll-snap-type: none; scroll-behavior: auto; }

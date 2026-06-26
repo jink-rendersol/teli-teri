@@ -298,6 +298,20 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
 .tf__loading p { font-size: 13.5px; letter-spacing: 0.06em; color: var(--muted); }
 @keyframes tfSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .tf__spinner { animation-duration: 2.2s; } }
+
+/* 디아망 회벽 톤 — 홈·갤러리·About과 동일. 풀스크린 고정 컨테이너라 .tf에 깐다. */
+:root { --plaster: oklch(96.8% 0.0055 85); }
+.tf {
+  background-color: var(--plaster);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='0.42'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.12'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.05'/%3E%3C/svg%3E");
+  background-size: 140px 140px, 90px 90px, 600px 600px;
+  background-repeat: repeat, repeat, repeat;
+}
+.nav { background: color-mix(in oklab, var(--plaster) 93%, transparent); border-bottom-color: color-mix(in oklab, var(--plaster) 62%, #0000001f); }
+@media (max-width: 860px) { .nav__links { background: var(--plaster); } }
 </style>
 </head>
 <body>

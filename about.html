@@ -263,6 +263,21 @@
   .step__d { grid-row: 2; grid-column: 2; }
   .process__trust { grid-template-columns: 1fr 1fr; gap: 22px; }
 }
+
+/* 디아망 회벽 톤 — 홈·갤러리와 동일. 긴 스크롤 페이지라 body에 타일 반복으로 깐다.
+   히어로 이미지·필름 썸네일 등 콘텐츠는 그대로 덮고, 여백엔 회벽이 비친다. */
+:root { --plaster: oklch(96.8% 0.0055 85); }
+body {
+  background-color: var(--plaster);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='0.42'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.12'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.05'/%3E%3C/svg%3E");
+  background-size: 140px 140px, 90px 90px, 600px 600px;
+  background-repeat: repeat, repeat, repeat;
+}
+.nav { background: color-mix(in oklab, var(--plaster) 93%, transparent); border-bottom-color: color-mix(in oklab, var(--plaster) 62%, #0000001f); }
+@media (max-width: 860px) { .nav__links { background: var(--plaster); } }
 </style>
 </head>
 <body>
