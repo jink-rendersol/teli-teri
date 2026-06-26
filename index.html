@@ -249,7 +249,7 @@
 .works {
   width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: var(--gutter);
   flex: 1; min-height: 0;
-  display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 28px);
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.4vh, 28px);
 }
 .works__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .works__nav { display: flex; align-items: center; gap: 14px; }
@@ -263,9 +263,9 @@
 }
 .works__arr:hover { background: color-mix(in oklab, var(--fg) 7%, transparent); }
 .works__arr[disabled] { opacity: 0.26; cursor: default; }
-.works__viewport { position: relative; flex: 1; min-height: 0; overflow-x: clip; overflow-y: visible; }
+.works__viewport { position: relative; flex: 0 1 auto; min-height: 0; overflow-x: clip; overflow-y: visible; }
 .works__track {
-  display: flex; height: 100%;
+  display: flex; height: auto; align-items: center;
   transition: transform 0.62s cubic-bezier(0.4, 0, 0.1, 1);
   will-change: transform;
 }
@@ -373,15 +373,9 @@
 .deck-nav button:hover .deck-nav__lab,
 .deck-nav button.is-on .deck-nav__lab { opacity: 1; transform: translateY(-50%) translateX(0); }
 
-/* 태블릿·모바일: 대표작 캐러셀을 보이는 영역 정중앙에.
-   헤더(Selected Works·화살표)는 흐름에 두되, 헤더+이미지+캡션을 하나의 그룹으로
-   패널 중앙에 정렬한다(절대배치 없이 → 겹침 방지, 위·아래 균형). 뷰포트는 콘텐츠
-   높이만큼만 차지하고, 트랙/슬라이드는 가장 큰 슬라이드 기준 높이로 묶인다. */
+/* 캐러셀 중앙 정렬은 base(.works justify-content:center + 뷰포트 콘텐츠 높이)에서
+   모든 폭에 공통 적용. 태블릿에선 이미지 높이 상한만 한 단계 낮춘다. */
 @media (max-width: 1024px) {
-  .works { justify-content: center; }
-  .works__viewport { flex: 0 1 auto; min-height: 0; }
-  .works__track { height: auto; align-items: center; }
-  .works__slide { height: auto; }
   .piece, .piece[data-orient] { --piece-h: clamp(260px, 46vh, 480px); }
 }
 
