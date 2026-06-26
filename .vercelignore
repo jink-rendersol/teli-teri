@@ -15,18 +15,8 @@ proposal.html
 # 옛 버전(현재 사이트는 index.html 사용)
 teliteri-home.html
 
-# 최적화된 .jpg 로 대체된 원본 PNG (배포 제외 — 용량 절감, 사이트는 .jpg 만 사용)
-photo-01.png
-photo-02.png
-photo-03.png
-photo-04.png
-photo-05.png
-mq6q23au-image.png
-mq6q1lqs-image.png
-mq6qngya-image.png
-mq6qzg19-image.png
-mq6r6ubj-*.png
-mq6r72bu-image.png
+# 이미지는 Notion + 최적화 .jpg 사용 — PNG 는 배포하지 않음
+*.png
 
 # 테스트/의존성
 node_modules

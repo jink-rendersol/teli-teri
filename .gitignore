@@ -5,11 +5,9 @@
 *.artifact.json
 .vercel
 
-# 사이트에서 쓰지 않는 참고 이미지 (첨부 원본)
-mq6qngya-image.png
-mq6qzg19-image.png
-mq6r6ubj-*.png
-mq6r72bu-image.png
+# 이미지는 Notion + 최적화 .jpg 사용. 무거운 PNG 원본은 커밋하지 않음
+# (정말 필요하면 git add -f 로 강제 추가)
+*.png
 
 # 내부 제안서 (사이트 배포물 아님)
 proposal.html
