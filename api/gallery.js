@@ -10,7 +10,7 @@
    ============================================================ */
 'use strict';
 
-const { notion, hasToken, findProp, readValue } = require('./_notion');
+const { notion, hasToken, pick, findProp, readValue } = require('./_notion');
 
 function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s_\-·.()/&]+/g, ''); }
 
@@ -155,7 +155,7 @@ function sortAndNumber(projects) {
 
 module.exports = async function handler(req, res) {
   try {
-    const dbId = process.env.NOTION_GALLERY_DB_ID || process.env.NOTION_GALLERY_DATABASE_ID;
+    const dbId = pick('NOTION_GALLERY_DB_ID') || pick('NOTION_GALLERY_DATABASE_ID');
     if (!hasToken() || !dbId) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(501).json({ error: 'not_configured', projects: [] });

@@ -10,12 +10,28 @@
 const NOTION_VERSION = process.env.NOTION_VERSION || '2022-06-28';
 const API = 'https://api.notion.com/v1/';
 
+// 운영 여부: Vercel production 배포에서만 true. 로컬/`vercel dev`/preview 는 false.
+const IS_PROD = process.env.VERCEL_ENV === 'production';
+
+/**
+ * 환경변수 조회 — dev/로컬(운영이 아닐 때)에서는 `<이름>_DEV` 값을 우선 사용한다.
+ * 그래서 로컬 테스트는 백업(구 워크스페이스) Notion 으로, 운영은 본 Notion 으로 각각 붙는다.
+ * 운영에는 `_DEV` 변수가 없으므로 자연히 기본값을 쓴다.
+ */
+function pick(name) {
+  if (!IS_PROD) {
+    const dev = process.env[name + '_DEV'];
+    if (dev != null && dev !== '') return dev;
+  }
+  return process.env[name] || '';
+}
+
 function token() {
   // 토큰 이름을 여러 후보로 허용 (사용자가 어떤 이름으로 넣어도 동작)
   return (
-    process.env.NOTION_TOKEN ||
-    process.env.NOTION_API_KEY ||
-    process.env.NOTION_SECRET ||
+    pick('NOTION_TOKEN') ||
+    pick('NOTION_API_KEY') ||
+    pick('NOTION_SECRET') ||
     ''
   );
 }
@@ -163,6 +179,7 @@ module.exports = {
   notion: notion,
   hasToken: hasToken,
   uploadFile: uploadFile,
+  pick: pick,
   findProp: findProp,
   readValue: readValue,
   norm: norm,

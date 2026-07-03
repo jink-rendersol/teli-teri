@@ -11,7 +11,7 @@
    ============================================================ */
 'use strict';
 
-const { notion, hasToken, uploadFile, findProp } = require('./_notion');
+const { notion, hasToken, uploadFile, pick, findProp } = require('./_notion');
 
 // 폼 필드 → (Notion 속성 후보 이름들). title/date/checkbox 는 kind 로 표시.
 const FIELDS = [
@@ -187,7 +187,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'method_not_allowed' });
   }
   try {
-    const dbId = process.env.NOTION_CONSULT_DB_ID || process.env.NOTION_CONSULT_DATABASE_ID;
+    const dbId = pick('NOTION_CONSULT_DB_ID') || pick('NOTION_CONSULT_DATABASE_ID');
     if (!hasToken() || !dbId) {
       return res.status(501).json({ error: 'not_configured', message: 'Notion 환경변수가 설정되지 않았습니다.' });
     }
