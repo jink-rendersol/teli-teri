@@ -19,6 +19,7 @@ proposal.html
 .env
 .env.local
 .env.*.local
+.env.bkup
 
 # Node (서버리스 함수용 의존성이 생길 경우)
 node_modules
