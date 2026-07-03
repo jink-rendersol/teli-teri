@@ -81,6 +81,42 @@ async function notion(path, opts) {
   throw err;
 }
 
+/**
+ * 파일 업로드(3단계): file_upload 생성 → 바이트 전송(multipart) → file_upload id 반환.
+ * 반환된 id 로 페이지의 files 속성에 { type:'file_upload', file_upload:{id} } 형태로 첨부한다.
+ * (단일 파트 업로드: 개당 20MB 이내. 실제 상한은 Vercel 요청 본문 한도 4.5MB 가 먼저 걸림.)
+ * @param {Buffer|Uint8Array} buffer  파일 바이트
+ * @param {string} filename           파일명
+ * @param {string} contentType        MIME 타입
+ * @returns {Promise<string>} file_upload id
+ */
+async function uploadFile(buffer, filename, contentType) {
+  const name = filename || 'file';
+  const mime = contentType || 'application/octet-stream';
+  const created = await notion('file_uploads', {
+    method: 'POST',
+    body: { filename: name, content_type: mime },
+  });
+  if (!created || !created.upload_url || !created.id) {
+    const err = new Error('file_upload 생성 실패'); err.status = 502; throw err;
+  }
+  const form = new FormData();
+  form.append('file', new Blob([buffer], { type: mime }), name);
+  // 멀티파트 전송이라 Content-Type 은 fetch 가 boundary 와 함께 자동 설정(수동 지정 금지)
+  const res = await fetch(created.upload_url, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token(), 'Notion-Version': NOTION_VERSION },
+    body: form,
+  });
+  if (!res.ok) {
+    let d = {}; try { d = await res.json(); } catch (e) { /* noop */ }
+    const err = new Error(d.message || ('파일 전송 실패 ' + res.status));
+    err.status = res.status; err.code = d.code || 'file_send_failed';
+    throw err;
+  }
+  return created.id;
+}
+
 /* ---- 속성 이름 매칭 (대소문자·공백·구분자 무시) ---- */
 function norm(s) {
   return String(s == null ? '' : s).toLowerCase().replace(/[\s_\-·.()/]+/g, '');
@@ -126,6 +162,7 @@ function readValue(prop) {
 module.exports = {
   notion: notion,
   hasToken: hasToken,
+  uploadFile: uploadFile,
   findProp: findProp,
   readValue: readValue,
   norm: norm,

@@ -3,14 +3,15 @@
    상담 신청 폼 답변을 Notion "상담 신청" 데이터베이스에 새 페이지(행)로 저장.
    - DB 스키마를 먼저 읽어, 우리 필드를 "실제 존재하는 속성"에만,
      "그 속성의 실제 타입"에 맞춰 기록 → 속성명/타입이 조금 달라도 견고.
-   - 첨부 파일은 v1에서 파일명만 텍스트로 저장 (실제 업로드는 README 참고).
+   - 첨부 파일: "첨부 도면" 속성이 files 타입이면 실제 파일을 Notion 에 업로드해 첨부.
+     (rich_text 로 남아 있으면 예전처럼 파일명만 텍스트로 저장 — 하위 호환)
 
    필요한 환경변수: NOTION_TOKEN, NOTION_CONSULT_DB_ID
    (선택: NOTION_VERSION — 기본 2022-06-28)
    ============================================================ */
 'use strict';
 
-const { notion, hasToken, findProp } = require('./_notion');
+const { notion, hasToken, uploadFile, findProp } = require('./_notion');
 
 // 폼 필드 → (Notion 속성 후보 이름들). title/date/checkbox 는 kind 로 표시.
 const FIELDS = [
@@ -66,6 +67,7 @@ function formatByType(type, v) {
     case 'email':        return s ? { email: s } : null;
     case 'url':          return s ? { url: s } : null;
     case 'checkbox':     return { checkbox: v === true || v === 'true' || v === 'on' || v === '동의' || v === 1 };
+    case 'files':        return null; // 파일 첨부는 handler 에서 실제 업로드 후 별도 기록
     case 'date': {
       const iso = toISODate(v);
       return iso ? { date: { start: iso } } : null;
@@ -132,7 +134,7 @@ async function readBody(req) {
   try {
     const chunks = [];
     let size = 0;
-    const MAX = 262144; // 256KB — 상담 폼엔 충분, 과도한 본문은 차단
+    const MAX = 6291456; // 6MB — base64 첨부(원본 ≤3MB → base64 ~4MB) 수용, 그 이상은 차단
     for await (const c of req) {
       size += c.length;
       if (size > MAX) { const e = new Error('payload_too_large'); e.status = 413; e.code = 'payload_too_large'; throw e; }
@@ -200,6 +202,29 @@ module.exports = async function handler(req, res) {
 
     const schema = await notion('databases/' + dbId);
     const properties = buildProperties(schema, data);
+
+    // 첨부 파일 실제 업로드 — "첨부 도면"이 files 타입이고 파일 바이트(base64)가 오면 Notion 에 올려 첨부.
+    // 업로드가 실패해도 상담 저장 자체는 막지 않는다(첨부만 빠짐).
+    const attach = findProp(schema.properties, ['첨부', '도면', '첨부 도면', '파일', 'Attachment', 'File']);
+    if (attach && attach.prop.type === 'files' && data.attachmentData) {
+      try {
+        const fname = (String(data.attachment || '').slice(0, 200)) || 'attachment';
+        const ext = (fname.split('.').pop() || '').toLowerCase();
+        const OK_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'heic', 'webp'];
+        const buf = Buffer.from(String(data.attachmentData), 'base64');
+        if (OK_EXT.indexOf(ext) < 0) {
+          console.error('[consult] 허용되지 않는 첨부 형식(무시)', ext);
+        } else if (buf.length > 3 * 1024 * 1024) {
+          console.error('[consult] 첨부 용량 초과(무시)', buf.length);
+        } else if (buf.length) {
+          const fileId = await uploadFile(buf, fname, data.attachmentType || 'application/octet-stream');
+          properties[attach.key] = { files: [{ type: 'file_upload', file_upload: { id: fileId }, name: fname }] };
+        }
+      } catch (e) {
+        console.error('[consult] 첨부 업로드 실패(첨부 없이 저장)', e && e.message);
+      }
+    }
+
     const page = await notion('pages', {
       method: 'POST',
       body: { parent: { database_id: dbId }, properties: properties },

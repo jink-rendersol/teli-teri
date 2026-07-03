@@ -457,9 +457,25 @@
       loadingEl.classList.toggle('is-on', on);
       loadingEl.setAttribute('aria-hidden', on ? 'false' : 'true');
     }
-    // 폼 답변을 data-field 기준으로 수집 → /api/consult 페이로드
+    // 파일 → base64 문자열(data URL 접두어 제거). 실패 시 빈 문자열.
+    function readFileB64(file) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var res = String(reader.result || '');
+          var comma = res.indexOf(',');
+          resolve(comma >= 0 ? res.slice(comma + 1) : res);
+        };
+        reader.onerror = function () { resolve(''); };
+        reader.readAsDataURL(file);
+      });
+    }
+    var MAX_FILE = 3 * 1024 * 1024; // 3MB — 서버리스 본문 한도(4.5MB) 안전선
+    // 폼 답변을 data-field 기준으로 수집 → /api/consult 페이로드 (파일은 base64로 첨부).
+    // 파일 읽기가 비동기라 Promise 를 반환한다.
     function gather() {
       var out = {};
+      var fileTask = null;
       qs.forEach(function (q) {
         var f = q.getAttribute('data-field');
         if (!f) return;
@@ -479,21 +495,34 @@
         }
         if (t === 'file') {
           var fi = q.querySelector('input[type=file]');
-          out[f] = (fi && fi.files && fi.files.length) ? fi.files[0].name : '';
+          if (fi && fi.files && fi.files.length) {
+            var file = fi.files[0];
+            out[f] = file.name; // 파일명(알림·백업용)
+            if (file.size > MAX_FILE) {
+              out.attachmentOversize = true; // 용량 초과 → 업로드 생략, 제출 단계에서 안내
+            } else {
+              fileTask = readFileB64(file).then(function (b64) {
+                out.attachmentData = b64;           // 실제 바이트(base64)
+                out.attachmentType = file.type || ''; // MIME
+              });
+            }
+          } else { out[f] = ''; }
           return;
         }
         var inp = q.querySelector('input, textarea');
         out[f] = inp ? inp.value.trim() : '';
       });
-      return out;
+      return Promise.resolve(fileTask).then(function () { return out; });
     }
     function doneIndex() {
       for (var k = 0; k < qs.length; k++) { if (qs[k].hasAttribute('data-done')) return k; }
       return qs.length - 1;
     }
-    function showSubmitError(q) {
+    function showSubmitError(q, msg) {
       var e = q.querySelector('[data-submit-error]');
       if (!e) return;
+      if (e._defaultHtml == null) e._defaultHtml = e.innerHTML; // 기본 문구 1회 보관
+      if (msg) e.textContent = msg; else e.innerHTML = e._defaultHtml;
       e.hidden = false;
       e.classList.remove('is-in');
       void e.offsetWidth; // 리플로우 → 전환 재생
@@ -505,20 +534,27 @@
       if (e) { e.hidden = true; e.classList.remove('is-in'); }
       submitting = true;
       setLoading(true);
-      fetch('/api/consult', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(gather())
-      })
-        .then(function (r) {
-          return r.json().then(function (j) { return { ok: r.ok, j: j }; },
-                               function () { return { ok: r.ok, j: {} }; });
-        })
-        .then(function (res) {
-          if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || 'submit_failed');
+      gather().then(function (payload) {
+        if (payload.attachmentOversize) {
           submitting = false; setLoading(false);
-          i = doneIndex(); move();
+          showSubmitError(q, '첨부 파일은 3MB 이하만 가능합니다. 파일을 줄이거나 빼고 다시 제출해 주세요.');
+          return null;
+        }
+        return fetch('/api/consult', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         })
+          .then(function (r) {
+            return r.json().then(function (j) { return { ok: r.ok, j: j }; },
+                                 function () { return { ok: r.ok, j: {} }; });
+          })
+          .then(function (res) {
+            if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || 'submit_failed');
+            submitting = false; setLoading(false);
+            i = doneIndex(); move();
+          });
+      })
         .catch(function () {
           submitting = false; setLoading(false);
           showSubmitError(q);

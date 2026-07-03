@@ -149,6 +149,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
 .tf__file:hover .tf__file-btn { border-color: var(--fg); }
 .tf__file-name { font-size: 14px; color: var(--faint); transition: color 0.25s; }
 .tf__file.has-file .tf__file-name { color: var(--fg); }
+.tf__file.is-bad .tf__file-name { color: var(--danger); }
 
 /* 선택지 — 갤러리 인덱스식 헤어라인 행 (박스·알파벳 배지 없음) */
 .tf__opts { display: grid; gap: 0; max-width: 600px; border-top: 1px solid var(--hairline); }
@@ -504,7 +505,7 @@ body {
         <div class="tf__q" data-q data-type="file" data-field="attachment">
           <div class="tf__qnum">12 <span class="ar">→</span></div>
           <h2 class="tf__qtitle">도면이 있다면 첨부해 주세요.</h2>
-          <p class="tf__qhelp">선택 사항이에요. 평면도 · 등기부 · 기존 견적서 등 PDF · 이미지 모두 좋아요.</p>
+          <p class="tf__qhelp">선택 사항이에요. 평면도 · 등기부 · 기존 견적서 등 PDF · 이미지(최대 3MB).</p>
           <div class="tf__field">
             <label class="tf__file">
               <input type="file" accept=".pdf,.png,.jpg,.jpeg,.heic,.webp" hidden data-file />
@@ -613,14 +614,33 @@ body {
   // 이메일: 입력을 고치기 시작하면 붉은 경고를 거둠
   var em = document.querySelector('[data-q][data-type="email"] input');
   if (em) em.addEventListener('input', function () { clearWarn(em); if (em.classList.contains('is-bad')) em.classList.remove('is-bad'); });
-  // 도면 첨부: 선택한 파일명 표시
+  // 도면 첨부: 선택 즉시 형식·용량 검증 + 파일명/용량 표시(에러는 빨강)
   var f = document.querySelector('[data-file]');
-  if (f) f.addEventListener('change', function () {
-    var label = f.closest('.tf__file');
-    var name = label && label.querySelector('[data-file-name]');
-    if (f.files && f.files.length) { if (name) name.textContent = f.files[0].name; if (label) label.classList.add('has-file'); }
-    else { if (name) name.textContent = '선택된 파일 없음'; if (label) label.classList.remove('has-file'); }
-  });
+  if (f) {
+    var MAX_FILE = 3 * 1024 * 1024; // 3MB — 서버 업로드 한도와 일치
+    var OK_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'heic', 'webp'];
+    function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+    f.addEventListener('change', function () {
+      var label = f.closest('.tf__file');
+      var name = label && label.querySelector('[data-file-name]');
+      function show(msg, state) { // state: 'ok' | 'bad' | 'empty'
+        if (name) name.textContent = msg;
+        if (label) { label.classList.toggle('has-file', state === 'ok'); label.classList.toggle('is-bad', state === 'bad'); }
+      }
+      var file = f.files && f.files[0];
+      if (!file) { show('선택된 파일 없음', 'empty'); return; }
+      var ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (OK_EXT.indexOf(ext) < 0) {
+        f.value = ''; show('PDF · JPG · PNG · HEIC · WEBP 만 첨부할 수 있어요', 'bad');
+        f.dispatchEvent(new Event('input')); return;
+      }
+      if (file.size > MAX_FILE) {
+        f.value = ''; show('파일이 너무 커요 — 최대 3MB (현재 ' + fmtSize(file.size) + ')', 'bad');
+        f.dispatchEvent(new Event('input')); return;
+      }
+      show(file.name + ' · ' + fmtSize(file.size), 'ok');
+    });
+  }
   // 개인정보 동의: 동의는 '선택'만, 별도 제출 버튼으로 완료. 거절/미동의 시 붉은 경고.
   var consentBtn = document.querySelector('[data-consent]');
   var declineBtn = document.querySelector('[data-decline]');
