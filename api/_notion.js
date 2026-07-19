@@ -43,7 +43,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 /**
  * Notion REST 호출. 429(레이트리밋)·529(과부하)는 Retry-After 만큼 기다렸다 재시도.
  * @param {string} path  'databases/{id}/query' 처럼 v1/ 뒤 경로
- * @param {{method?:string, body?:object, version?:string}} opts
+ * @param {{method?:string, body?:object, version?:string}} [opts]
  */
 async function notion(path, opts) {
   opts = opts || {};
@@ -77,14 +77,14 @@ async function notion(path, opts) {
     } catch (e) {
       // 2xx 인데 본문이 JSON 이 아니면(프록시/CDN 오류 등) 조용히 성공으로 넘기지 않고 명확히 실패
       if (res.ok) {
-        const perr = new Error('Notion 응답 파싱 실패 (' + res.status + ')');
+        const perr = /** @type {AppError} */ (new Error('Notion 응답 파싱 실패 (' + res.status + ')'));
         perr.status = 502;
         throw perr;
       }
       data = {};
     }
     if (!res.ok) {
-      const err = new Error(data.message || ('Notion API ' + res.status));
+      const err = /** @type {AppError} */ (new Error(data.message || ('Notion API ' + res.status)));
       err.status = res.status;
       err.code = data.code;
       err.notion = data;
@@ -92,7 +92,7 @@ async function notion(path, opts) {
     }
     return data;
   }
-  const err = lastErr || new Error('Notion API 요청 실패 (재시도 초과)');
+  const err = /** @type {AppError} */ (lastErr || new Error('Notion API 요청 실패 (재시도 초과)'));
   err.status = err.status || 503;
   throw err;
 }
@@ -114,10 +114,10 @@ async function uploadFile(buffer, filename, contentType) {
     body: { filename: name, content_type: mime },
   });
   if (!created || !created.upload_url || !created.id) {
-    const err = new Error('file_upload 생성 실패'); err.status = 502; throw err;
+    const err = /** @type {AppError} */ (new Error('file_upload 생성 실패')); err.status = 502; throw err;
   }
   const form = new FormData();
-  form.append('file', new Blob([buffer], { type: mime }), name);
+  form.append('file', new Blob([/** @type {any} */ (buffer)], { type: mime }), name);
   // 멀티파트 전송이라 Content-Type 은 fetch 가 boundary 와 함께 자동 설정(수동 지정 금지)
   const res = await fetch(created.upload_url, {
     method: 'POST',
@@ -126,7 +126,7 @@ async function uploadFile(buffer, filename, contentType) {
   });
   if (!res.ok) {
     let d = {}; try { d = await res.json(); } catch (e) { /* noop */ }
-    const err = new Error(d.message || ('파일 전송 실패 ' + res.status));
+    const err = /** @type {AppError} */ (new Error(d.message || ('파일 전송 실패 ' + res.status)));
     err.status = res.status; err.code = d.code || 'file_send_failed';
     throw err;
   }
@@ -183,5 +183,4 @@ module.exports = {
   findProp: findProp,
   readValue: readValue,
   norm: norm,
-  NOTION_VERSION: NOTION_VERSION,
 };

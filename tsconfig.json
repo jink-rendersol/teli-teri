@@ -1,0 +1,20 @@
+{
+  "//": "개발용 타입체크 전용(빌드 아님). JSDoc 타입 검증: npx tsc --noEmit -p tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "lib": [
+      "ES2021",
+      "DOM"
+    ]
+  },
+  "include": [
+    "api"
+  ]
+}

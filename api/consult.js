@@ -137,7 +137,7 @@ async function readBody(req) {
     const MAX = 6291456; // 6MB — base64 첨부(원본 ≤3MB → base64 ~4MB) 수용, 그 이상은 차단
     for await (const c of req) {
       size += c.length;
-      if (size > MAX) { const e = new Error('payload_too_large'); e.status = 413; e.code = 'payload_too_large'; throw e; }
+      if (size > MAX) { const e = /** @type {AppError} */ (new Error('payload_too_large')); e.status = 413; e.code = 'payload_too_large'; throw e; }
       chunks.push(c);
     }
     if (!chunks.length) return {};

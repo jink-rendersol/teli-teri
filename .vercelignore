@@ -13,7 +13,6 @@ proposal.html
 *.artifact.json
 
 # 옛 버전(현재 사이트는 index.html 사용)
-teliteri-home.html
 
 # 이미지는 Notion + 최적화 .jpg 사용 — PNG 는 배포하지 않음
 *.png
@@ -23,3 +22,5 @@ node_modules
 
 # 시스템 파일
 .DS_Store
+tsconfig.json
+api/globals.d.ts
