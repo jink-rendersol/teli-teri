@@ -202,10 +202,11 @@
 .vw-hint { display:none; }
 
 /* 라이트박스 (이 페이지 전용 — 가벼운 자체 오버레이) */
-.vw-lb { position:fixed; inset:0; z-index:1000; display:none; place-items:center;
+.vw-lb { position:fixed; inset:0; z-index:1000; display:none; box-sizing:border-box;
+  align-items:center; justify-content:center;
   background: color-mix(in oklab, var(--fg) 88%, transparent); padding: clamp(20px,5vw,80px); cursor: zoom-out; }
-.vw-lb.is-open { display:grid; }
-.vw-lb img { max-width:100%; max-height:100%; object-fit:contain; box-shadow: 0 40px 100px rgba(0,0,0,.5); }
+.vw-lb.is-open { display:flex; }
+.vw-lb img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; box-shadow: 0 40px 100px rgba(0,0,0,.5); }
 .vw-lb__x { position:absolute; top:22px; right:26px; width:46px;height:46px; border:none; background:none; color:#fff; font-size:22px; cursor:pointer; opacity:.8; }
 .vw-lb__x:hover { opacity:1; }
 
@@ -767,8 +768,10 @@ body {
   // 라이트박스 — 이미지 영역 클릭에만 (화살표 제외)
   zoomEl.addEventListener('click', function () {
     var csh = PROJECTS[curP].shots[curS];
-    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'photo-05.jpg'; };
-    lbImg.src = imgEl.src; lbImg.alt = imgEl.alt;
+    // 확대뷰는 무대(1600)보다 큰 2048 최적화본 → 더 선명. 실패 시 원본 → 폴백사진.
+    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.src) || imgEl.src; lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'photo-05.jpg'; }; };
+    lbImg.src = (csh && csh.src) ? opt(csh.src, 2048) : imgEl.src;
+    lbImg.alt = imgEl.alt;
     lb.classList.add('is-open'); document.body.style.overflow='hidden';
   });
   function closeLb(){ lb.classList.remove('is-open'); document.body.style.overflow=''; }

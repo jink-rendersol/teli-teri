@@ -8,7 +8,7 @@
       { "protocol": "https", "hostname": "teli-teri.vercel.app" }
     ],
     "formats": ["image/webp"],
-    "minimumCacheTTL": 3600
+    "minimumCacheTTL": 31536000
   },
   "functions": {
     "api/page-home.js": { "includeFiles": "index.html" },
