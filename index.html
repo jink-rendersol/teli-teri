@@ -31,7 +31,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
-<link rel="preload" as="image" href="photo-01.jpg" fetchpriority="high" />
+<!-- 커버 후보(순서 1번) 이미지를 API 호출과 병렬로 미리 받아 캐시만 warm — 화면엔 안 띄워 플래시 없음.
+     노션에서 커버가 바뀌면 이 프리로드는 무시되고 실제 커버를 받는다(다른 URL). -->
+<link rel="preload" as="image" href="gallery/p05-1.jpg" fetchpriority="high" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
 <link rel="stylesheet" href="css/site.css" />
@@ -138,9 +140,16 @@
 .panel--cover { padding: 0; justify-content: stretch; }
 .cover__media { position: absolute; inset: 0; overflow: hidden; }
 .cover__media .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* 커버: 로딩 중엔 빈(브랜드 톤) 배경, 이미지는 준비되면 페이드인 — 엉뚱한 사진이 떴다 바뀌지 않게 */
-.panel--cover .photo { background: linear-gradient(165deg, var(--ph-3) 0%, var(--ph-1) 55%, var(--ph-2) 100%); }
-.panel--cover .photo > img { opacity: 0; transition: opacity 0.9s ease; }
+/* 커버: 노션 이미지가 오기 전엔 중립 회색 + 은은한 로딩 펄스, 준비되면 그 위로 페이드인.
+   엉뚱한 사진이 떴다 바뀌지 않게 고정 이미지는 두지 않는다. */
+.panel--cover .photo { background-color: oklch(87% 0.004 90); animation: coverLoading 1.8s ease-in-out infinite; }
+.panel--cover .photo:has(> img[src]) { animation: none; } /* 이미지 도착 → 펄스 정지 */
+.panel--cover .photo > img { opacity: 0; transition: opacity 0.35s ease; }
+@keyframes coverLoading {
+  0%, 100% { background-color: oklch(90% 0.003 90); }
+  50%      { background-color: oklch(83% 0.005 85); }
+}
+@media (prefers-reduced-motion: reduce) { .panel--cover .photo { animation: none; } }
 .cover__scrim {
   position: absolute; inset: 0; z-index: 1;
   background:
@@ -459,7 +468,7 @@
   <!-- 01 · COVER -->
   <section class="panel panel--cover" data-nav="Cover">
     <div class="cover__media">
-      <div class="photo has-img" data-label="Hannam Residence — Living, 2024"><img alt="" fetchpriority="high" decoding="async" /></div>
+      <div class="photo has-img" data-label="Cover"><img alt="" fetchpriority="high" decoding="async" /></div>
       <div class="cover__scrim"></div>
     </div>
     <div class="cover__bar">
@@ -596,6 +605,12 @@
   // 프리로더의 치수로 방향까지 같이 갱신(cb)한다.
   function swapImg(img, src, alt, cb) {
     if (!img || !src) return;
+    // 정적 src 가 이미 API 가 줄 이미지와 같으면(운영: 절대 URL 일치) 다시 받지 않고 그대로 둔다.
+    if (img.src === src) {
+      img.style.opacity = '1';
+      if (cb && img.naturalWidth) cb(img.naturalWidth, img.naturalHeight);
+      return;
+    }
     var pre = new Image();
     pre.onload = function () {
       img.src = src; if (alt) img.alt = alt;
