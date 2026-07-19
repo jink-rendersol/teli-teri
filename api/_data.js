@@ -97,7 +97,6 @@ Object.entries({
 
 function galleryDbId() { return pick('NOTION_GALLERY_DB_ID') || pick('NOTION_GALLERY_DATABASE_ID'); }
 function contentDbId() { return pick('NOTION_CONTENT_DB_ID') || pick('NOTION_CONTENT_DATABASE_ID'); }
-function aboutPageId() { return pick('NOTION_ABOUT_PAGE_ID') || pick('NOTION_ABOUT_PAGE'); }
 
 function fileFallbackShots(props) {
   const out = [];
@@ -285,64 +284,6 @@ function col(row, names) {
 }
 
 /**
- * 미니 DB → 행 배열. '순서' 컬럼 있으면 오름차순 정렬.
- * @param {string} dbId
- * @returns {Promise<TableRow[]>}
- */
-async function readTable(dbId) {
-  const rows = await queryAllRows(dbId);
-  const out = rows.map(function (r) {
-    /** @type {TableRow} */
-    const o = {};
-    const props = r.properties || {};
-    for (const name of Object.keys(props)) o[name] = readPropMarked(props[name]);
-    return o;
-  });
-  const hasOrder = out.some(function (o) { return col(o, ['순서', 'Order', 'No']) !== ''; });
-  if (hasOrder) {
-    out.sort(function (a, b) {
-      const na = parseFloat(col(a, ['순서', 'Order', 'No'])); const nb = parseFloat(col(b, ['순서', 'Order', 'No']));
-      return (isNaN(na) ? 9999 : na) - (isNaN(nb) ? 9999 : nb);
-    });
-  }
-  return out;
-}
-
-/**
- * 한 섹션 페이지의 구조만 파싱(행은 읽지 않음) → 유형 + 미니DB 블록 + 이미지.
- * blocks/{page}/children 1회. DB-map 생성과 라이브 파싱이 공유한다.
- * @param {string} pageId
- * @returns {Promise<{ type: string, dbBlocks: {id:string,title:string}[], images: AboutImage[] }>}
- */
-async function parseSectionStructure(pageId) {
-  let type = ''; const dbBlocks = []; const images = [];
-  let cursor;
-  do {
-    let path = 'blocks/' + pageId + '/children?page_size=100';
-    if (cursor) path += '&start_cursor=' + encodeURIComponent(cursor);
-    const data = await notion(path);
-    for (const b of data.results || []) {
-      if (b.type === 'child_database') { dbBlocks.push({ id: b.id, title: (b.child_database && b.child_database.title || '').trim() }); }
-      else if (b.type === 'image' && b.image) {
-        const img = b.image;
-        const src = img.type === 'external' ? (img.external && img.external.url) : (img.file && img.file.url);
-        if (src) {
-          const ver = String(b.last_edited_time || '').replace(/\D/g, '').slice(0, 17);
-          // 갤러리와 동일: 업로드(S3 만료) 이미지는 /api/gimg 안정 프록시(버전키 v)로, 외부 URL 은 그대로.
-          images.push({ src: stableSrc({ src: src, id: b.id, isFile: img.type === 'file', ver: ver }), caption: (img.caption || []).map(function (t) { return t.plain_text; }).join('').trim() });
-        }
-      } else if (b.type === 'paragraph' && !type) {
-        const line = richToMarker(b.paragraph.rich_text).trim();
-        const mm = line.match(/^유형\s*:\s*(.+)$/);
-        if (mm) type = mm[1].trim();
-      }
-    }
-    cursor = data.has_more ? data.next_cursor : null;
-  } while (cursor);
-  return { type: type, dbBlocks: dbBlocks, images: images };
-}
-
-/**
  * dbs 중 제목이 후보 중 하나인 DB 의 rows
  * @param {MiniDb[]} dbs
  * @param {string[]} names
@@ -432,49 +373,83 @@ function buildSectionModel(rawType, dbs, images) {
   return m;
 }
 
-/** 부모 페이지의 자식 페이지 id 목록(노션 순서 유지).
- * @param {string} pageId @returns {Promise<string[]>} */
-async function listChildPageIds(pageId) {
-  const childIds = [];
-  let cursor;
-  do {
-    let path = 'blocks/' + pageId + '/children?page_size=100';
-    if (cursor) path += '&start_cursor=' + encodeURIComponent(cursor);
-    const data = await notion(path);
-    for (const b of data.results || []) if (b.type === 'child_page') childIds.push(b.id);
-    cursor = data.has_more ? data.next_cursor : null;
-  } while (cursor);
-  return childIds;
+/** About 단일 DB id. @returns {string} */
+function aboutDbId() { return pick('NOTION_ABOUT_DB_ID') || pick('NOTION_ABOUT_DATABASE_ID'); }
+
+// 노션 '섹션' Select → 내부 섹션 타입. ABOUT_ORDER = 화면에 그려지는 고정 순서(페이지 디자인).
+const ABOUT_SEC2TYPE = { '랜딩': 'intro-hero', '소개': 'lede', '대표': 'origin', '과정': 'process', '영상': 'films', '오시는길': 'loc' };
+const ABOUT_ORDER = ['intro-hero', 'lede', 'origin', 'process', 'films', 'loc'];
+
+/** 이미지 행(page)의 '이미지' files 프로퍼티 → 안정 src.
+ * 업로드(만료 S3)는 /api/aimg 프록시(버전키 v=행 수정시각)로 → 긴 캐시 + 교체 시 자동 갱신.
+ * 외부 URL 은 그대로. @param {any} page @returns {string} */
+function aboutImageSrc(page) {
+  const files = (((page.properties || {})['이미지']) || {}).files || [];
+  const f = files[0];
+  if (!f) return '';
+  if (f.type === 'external') return (f.external && f.external.url) || '';
+  const ver = String(page.last_edited_time || '').replace(/\D/g, '').slice(0, 17);
+  return '/api/aimg?p=' + String(page.id || '').replace(/-/g, '') + '&v=' + (ver || '0');
+}
+
+/** 한 행의 마킹 값들을 buildSectionModel 이 읽는 제네릭 컬럼명으로 매핑
+ * (제목→키/이름/수단/라벨, 내용→값/설명/본문, 보조→날짜/부제, 링크→url/주소).
+ * @param {any} marked @returns {TableRow} */
+function aboutPseudoRow(marked) {
+  const title = marked['제목'] || '', body = marked['내용'] || '', aux = marked['보조'] || '', link = marked['링크'] || '';
+  return {
+    '키': title, '제목': title, '이름': title, '수단': title, '라벨': title,
+    '값': body, '내용': body, '설명': body, '본문': body,
+    '날짜': aux, '부제': aux, 'url': link, '링크': link, '주소': link,
+    '순서': marked['순서'] || '',
+  };
 }
 
 /**
- * About 섹션(페이지들) → { sections }. 미설정이면 null, Notion 오류는 throw.
+ * About → { sections }. 단일 DB(NOTION_ABOUT_DB_ID) 1쿼리로 모든 콘텐츠를 읽어
+ * 섹션·종류로 그룹핑 후 buildSectionModel 로 렌더 모델을 만든다. 미설정이면 null.
  *
- * 전부 라이브다: 부모 children(섹션 목록·순서) → 각 섹션 children(유형·이미지·미니DB) →
- * 미니DB 행 조회. 그래서 노션 편집 — 문구 수정, 행 추가/삭제, 섹션 순서 드래그,
- * 이미지 교체 — 이 전부 (엣지캐시 ~5분 내) 자동 반영되고 별도 빌드/시딩이 필요 없다.
- * 이미지는 stableSrc 로 안정화(업로드=gimg 프록시, 외부 URL=그대로)돼 캐싱도 유지된다.
+ * 노션 편집(문구·행·이미지 URL/파일)이 (엣지캐시 ~5분 내) 자동 반영된다. 섹션 순서는
+ * 페이지 디자인상 고정(ABOUT_ORDER)이라 비개발자가 실수로 깨뜨릴 수 없다. '공개' 체크
+ * 해제로 개별 행 숨김. 파서는 관대하다(빈 값·미지의 종류·순서 없음 모두 안전 처리).
  * @returns {Promise<{ sections: AboutSection[] } | null>}
  */
 async function getAboutSections() {
-  const pageId = aboutPageId();
-  if (!hasToken() || !pageId) return null;
+  const dbId = aboutDbId();
+  if (!hasToken() || !dbId) return null;
+  const pages = await queryAllRows(dbId); // 단일 DB 1쿼리 (≤100행이면 1콜)
 
-  const childIds = await listChildPageIds(pageId); // 섹션 목록·순서 = 라이브
-  const parsed = await mapLimit(childIds, 6, async function (id) {
-    try {
-      const st = await parseSectionStructure(id);
-      const dbs = await mapLimit(st.dbBlocks, 3, async function (d) {
-        try { return { title: d.title, rows: await readTable(d.id) }; }
-        catch (e) { console.error('[about] 미니DB 읽기 실패', d.id, e && e.message); return { title: d.title, rows: [] }; }
-      });
-      return { type: st.type, dbs: dbs, images: st.images };
-    } catch (e) { console.error('[about] 섹션 파싱 실패', id, e && e.message); return { type: '', dbs: [], images: [] }; }
-  });
+  /** @type {any} */
+  const bySec = {};
+  for (const pg of pages) {
+    const props = pg.properties || {};
+    /** @type {any} */
+    const marked = {};
+    for (const name of Object.keys(props)) if (name !== '이미지') marked[name] = readPropMarked(props[name]);
+    if (String(marked['공개'] || 'true').toLowerCase() === 'false') continue; // 숨김
+    const type = ABOUT_SEC2TYPE[(marked['섹션'] || '').trim()];
+    if (!type) continue;
+    const kind = (marked['종류'] || '').trim();
+    const no = parseFloat(marked['순서']);
+    const b = bySec[type] || (bySec[type] = { kinds: {}, images: [] });
+    if (kind === '이미지') {
+      const src = aboutImageSrc(pg);
+      if (src) b.images.push({ src: src, caption: marked['보조'] || marked['제목'] || '', no: no });
+    } else if (kind) {
+      (b.kinds[kind] || (b.kinds[kind] = [])).push({ marked: marked, no: no });
+    }
+  }
 
+  const byNo = function (a, c) { return (isNaN(a.no) ? 9999 : a.no) - (isNaN(c.no) ? 9999 : c.no); };
   const sections = [];
-  parsed.forEach(function (pr, i) {
-    const model = buildSectionModel(pr.type, pr.dbs, pr.images);
+  ABOUT_ORDER.forEach(function (type, i) {
+    const b = bySec[type];
+    if (!b) return;
+    const dbs = Object.keys(b.kinds).map(function (kind) {
+      return { title: kind, rows: b.kinds[kind].slice().sort(byNo).map(function (x) { return aboutPseudoRow(x.marked); }) };
+    });
+    const images = b.images.slice().sort(byNo).map(function (im) { return { src: im.src, caption: im.caption }; });
+    const model = buildSectionModel(type, dbs, images);
     if (model) { model.order = i; sections.push(model); }
   });
   return { sections: sections };

@@ -84,7 +84,8 @@ function ytThumb(u) {
 // Vercel 이미지 최적화 URL (원본 리사이즈·WebP·엣지캐시). 상대경로/빈값은 그대로.
 function opt(url, w) {
   const s = String(url == null ? '' : url);
-  if (!/^https?:\/\//.test(s) && s.indexOf('/api/gimg') !== 0) return s;
+  // http(s) 원본과 우리 이미지 프록시(/api/gimg·/api/aimg)만 최적화 대상
+  if (!/^https?:\/\//.test(s) && s.indexOf('/api/') !== 0) return s;
   return '/_vercel/image?url=' + encodeURIComponent(s) + '&w=' + w + '&q=72';
 }
 
