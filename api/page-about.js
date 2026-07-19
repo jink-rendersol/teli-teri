@@ -176,7 +176,8 @@ function rFilms(row, no) {
   const m = parseMeta(row.meta).one;
   const films = row.videos || [];
   const cards = films.map(function (f, i) {
-    const thumb = ytThumb(f.url); // 영상 url 에서 썸네일 자동 파생
+    // 영상 url → 유튜브 썸네일. 홈/갤러리와 동일하게 Vercel 이미지 최적화(webp·1년 캐시)로 서빙.
+    const thumb = opt(ytThumb(f.url), 640);
     return '<a class="film reveal"' + (i > 0 ? ' data-delay="' + (i * 80) + '"' : '') +
       ' href="' + esc(safeUrl(f.url)) + '" target="_blank" rel="noopener">' +
       '<div class="photo film__thumb"><img src="' + esc(thumb) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
