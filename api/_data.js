@@ -8,6 +8,8 @@
 'use strict';
 
 const { notion, hasToken, pick, findProp, readValue } = require('./_notion');
+const fs = require('fs');
+const path = require('path');
 
 /* ---------- 공용 유틸 ---------- */
 
@@ -309,11 +311,12 @@ async function readTable(dbId) {
 }
 
 /**
- * 한 섹션 페이지 파싱 → 유형 + 미니 DB들 + 이미지
+ * 한 섹션 페이지의 구조만 파싱(행은 읽지 않음) → 유형 + 미니DB 블록 + 이미지.
+ * blocks/{page}/children 1회. DB-map 생성과 라이브 파싱이 공유한다.
  * @param {string} pageId
- * @returns {Promise<ParsedSection>}
+ * @returns {Promise<{ type: string, dbBlocks: {id:string,title:string}[], images: AboutImage[] }>}
  */
-async function parseSectionPage(pageId) {
+async function parseSectionStructure(pageId) {
   let type = ''; const dbBlocks = []; const images = [];
   let cursor;
   do {
@@ -333,11 +336,30 @@ async function parseSectionPage(pageId) {
     }
     cursor = data.has_more ? data.next_cursor : null;
   } while (cursor);
-  const dbs = await mapLimit(dbBlocks, 3, async function (d) {
+  return { type: type, dbBlocks: dbBlocks, images: images };
+}
+
+/**
+ * 미니DB 블록들 → {title,rows}[] (동시성 3). 실패한 DB 는 rows:[] 로 흡수.
+ * @param {{id:string,title:string}[]} dbBlocks
+ * @returns {Promise<MiniDb[]>}
+ */
+async function readSectionDbs(dbBlocks) {
+  return mapLimit(dbBlocks || [], 3, async function (d) {
     try { return { title: d.title, rows: await readTable(d.id) }; }
     catch (e) { console.error('[about] 미니DB 읽기 실패', d.id, e && e.message); return { title: d.title, rows: [] }; }
   });
-  return { type: type, dbs: dbs, images: images };
+}
+
+/**
+ * 한 섹션 페이지 파싱 → 유형 + 미니 DB들 + 이미지
+ * @param {string} pageId
+ * @returns {Promise<ParsedSection>}
+ */
+async function parseSectionPage(pageId) {
+  const st = await parseSectionStructure(pageId);
+  const dbs = await readSectionDbs(st.dbBlocks);
+  return { type: st.type, dbs: dbs, images: st.images };
 }
 
 /**
@@ -430,13 +452,9 @@ function buildSectionModel(rawType, dbs, images) {
   return m;
 }
 
-/**
- * About 섹션(페이지들) → { sections }. 미설정이면 null, Notion 오류는 throw.
- * @returns {Promise<{ sections: AboutSection[] } | null>}
- */
-async function getAboutSections() {
-  const pageId = aboutPageId();
-  if (!hasToken() || !pageId) return null;
+/** 부모 페이지의 자식 페이지 id 목록(노션 순서 유지).
+ * @param {string} pageId @returns {Promise<string[]>} */
+async function listChildPageIds(pageId) {
   const childIds = [];
   let cursor;
   do {
@@ -446,10 +464,71 @@ async function getAboutSections() {
     for (const b of data.results || []) if (b.type === 'child_page') childIds.push(b.id);
     cursor = data.has_more ? data.next_cursor : null;
   } while (cursor);
-  const parsed = await mapLimit(childIds, 6, async function (id) {
-    try { return await parseSectionPage(id); }
-    catch (e) { console.error('[about] 섹션 페이지 파싱 실패', id, e && e.message); return { type: '', dbs: [], images: [] }; }
+  return childIds;
+}
+
+/* ---------- About DB-map (콜드 단축) ----------
+   섹션 순서·유형·미니DB id·이미지를 미리 굳힌 맵. 있으면 런타임이
+   blocks/children 왕복(부모1+섹션6)을 건너뛰고 DB 행만 라이브로 병렬 조회 →
+   의존 왕복이 3단(부모→섹션→DB)에서 1단(DB)으로 줄어 콜드가 크게 단축된다.
+   텍스트/행은 여전히 라이브라 5분 반영 유지. 구조·순서·이미지 변경만 재생성 필요.
+   맵이 없거나(dev·미생성) 현재 워크스페이스(parentId)와 안 맞으면 라이브 폴백. */
+const ABOUT_MAP_PATH = path.join(process.cwd(), 'api', '_about-map.json');
+/** @type {any} undefined=미로드, null=없음/무효, obj=로드됨 */
+let ABOUT_MAP = undefined;
+/** 맵 파일 1회 로드(캐시). 손상·부재 시 null. @returns {any} */
+function loadAboutMap() {
+  if (ABOUT_MAP !== undefined) return ABOUT_MAP;
+  try {
+    const m = JSON.parse(fs.readFileSync(ABOUT_MAP_PATH, 'utf8'));
+    ABOUT_MAP = (m && m.parentId && Array.isArray(m.sections) && m.sections.length) ? m : null;
+  } catch (e) { ABOUT_MAP = null; }
+  return ABOUT_MAP;
+}
+
+/**
+ * About 구조 맵 생성(라이브 순회) — scripts/build-about-map.mjs 가 호출해 파일로 굳힌다.
+ * 행(rows)은 담지 않는다(런타임 라이브 조회). @returns {Promise<any|null>}
+ */
+async function buildAboutMap() {
+  const pageId = aboutPageId();
+  if (!hasToken() || !pageId) return null;
+  const childIds = await listChildPageIds(pageId);
+  const sections = await mapLimit(childIds, 6, async function (id) {
+    const st = await parseSectionStructure(id);
+    return { pageId: id, type: st.type, dbs: st.dbBlocks, images: st.images };
   });
+  return { parentId: pageId, generatedAt: '', sections: sections };
+}
+
+/**
+ * About 섹션(페이지들) → { sections }. 미설정이면 null, Notion 오류는 throw.
+ *
+ * FAST PATH: _about-map.json 이 현재 워크스페이스(parentId 일치)에 대한 것이면
+ *   구조(순서·유형·dbId·이미지)는 맵에서, DB 행만 라이브 조회 → children 왕복 제거.
+ * LIVE PATH: 맵이 없거나 parentId 불일치면 전체 순회(dev·폴백, 정확).
+ * @returns {Promise<{ sections: AboutSection[] } | null>}
+ */
+async function getAboutSections() {
+  const pageId = aboutPageId();
+  if (!hasToken() || !pageId) return null;
+
+  const map = loadAboutMap();
+  /** @type {ParsedSection[]} */
+  let parsed;
+  if (map && map.parentId === pageId) {
+    parsed = await mapLimit(map.sections, 6, async function (s) {
+      try { return { type: s.type || '', dbs: await readSectionDbs(s.dbs), images: s.images || [] }; }
+      catch (e) { console.error('[about] 맵 섹션 조회 실패', s.pageId, e && e.message); return { type: '', dbs: [], images: [] }; }
+    });
+  } else {
+    const childIds = await listChildPageIds(pageId);
+    parsed = await mapLimit(childIds, 6, async function (id) {
+      try { return await parseSectionPage(id); }
+      catch (e) { console.error('[about] 섹션 페이지 파싱 실패', id, e && e.message); return { type: '', dbs: [], images: [] }; }
+    });
+  }
+
   const sections = [];
   parsed.forEach(function (pr, i) {
     const model = buildSectionModel(pr.type, pr.dbs, pr.images);
@@ -470,4 +549,5 @@ module.exports = {
   getGalleryTop: getGalleryTop,
   getContent: getContent,
   getAboutSections: getAboutSections,
+  buildAboutMap: buildAboutMap,
 };
