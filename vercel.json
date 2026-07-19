@@ -12,7 +12,7 @@
   },
   "functions": {
     "api/page-home.js": { "includeFiles": "index.html" },
-    "api/page-about.js": { "includeFiles": "{about.html,api/_about-map.json}" },
+    "api/page-about.js": { "includeFiles": "about.html" },
     "api/page-gallery.js": { "includeFiles": "gallery.html" }
   },
   "routes": [
