@@ -679,7 +679,7 @@
         if (m) m.textContent = pieceMeta(p);
         if (n && s && s.note) n.textContent = s.note;
         if (ph && s) {
-          swapImg(ph.querySelector('img'), opt(s.src, 1280), p.title + ' — ' + (s.note || s.label || '인테리어'),
+          swapImg(ph.querySelector('img'), opt(s.src, 1200), p.title + ' — ' + (s.note || s.label || '인테리어'),
             function (w, h) { setOrient(el, w, h); });
           ph.setAttribute('data-label', p.title);
         }
