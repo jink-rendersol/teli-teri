@@ -486,6 +486,12 @@ function loadAboutMap() {
   return ABOUT_MAP;
 }
 
+/** 현재 워크스페이스에 대해 DB-map fast path 가 활성인가 (진단/헤더용). @returns {boolean} */
+function aboutMapActive() {
+  const m = loadAboutMap();
+  return !!(m && m.parentId && m.parentId === aboutPageId());
+}
+
 /**
  * About 구조 맵 생성(라이브 순회) — scripts/build-about-map.mjs 가 호출해 파일로 굳힌다.
  * 행(rows)은 담지 않는다(런타임 라이브 조회). @returns {Promise<any|null>}
@@ -550,4 +556,5 @@ module.exports = {
   getContent: getContent,
   getAboutSections: getAboutSections,
   buildAboutMap: buildAboutMap,
+  aboutMapActive: aboutMapActive,
 };

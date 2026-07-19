@@ -13,7 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getAboutSections, pad2 } = require('./_data');
+const { getAboutSections, aboutMapActive, pad2 } = require('./_data');
 
 let TEMPLATE = null;
 function template() {
@@ -284,5 +284,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.setHeader('CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+  // 진단: DB-map fast path 활성 여부(map=children 왕복 스킵, live=전체 순회 폴백)
+  try { res.setHeader('x-tt-about', aboutMapActive() ? 'map' : 'live'); } catch (e) { /* noop */ }
   return res.status(200).send(html);
 };
