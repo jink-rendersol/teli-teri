@@ -250,5 +250,6 @@ NOTION_TOKEN=ntn_xxx NOTION_PARENT_URL="https://www.notion.so/..." \
 | `NOTION_GALLERY_DB_ID` | 갤러리(프로젝트) DB ID | 갤러리 연동 시 |
 | `NOTION_CONSULT_DB_ID` | 상담 신청 DB ID | 상담 저장 시 |
 | `NOTION_CONTENT_DB_ID` | 홈 문구(키-값) DB ID | 홈 문구 편집 시 |
+| `NOTION_ABOUT_PAGE_ID` | About 콘텐츠 부모 페이지 ID(아래 섹션별 페이지·미니DB) | About 편집 시 |
 | `CONSULT_WEBHOOK_URL` | 새 상담 알림 Slack/Discord 웹훅 | ❌ (선택) |
 | `NOTION_VERSION` | Notion API 버전(기본 `2022-06-28`) | ❌ |

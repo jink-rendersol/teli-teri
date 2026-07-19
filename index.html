@@ -603,6 +603,11 @@
 
   // 이미지를 미리 로드한 뒤 교체 — 깨진 이미지 깜빡임 방지, 실패 시 기존 사진 유지.
   // 프리로더의 치수로 방향까지 같이 갱신(cb)한다.
+  // Vercel 이미지 최적화 URL (원본 리사이즈·WebP·엣지캐시). 상대경로/빈값은 그대로.
+  function opt(url, w) {
+    if (!url || (!/^https?:\/\//.test(url) && url.indexOf('/api/gimg') !== 0)) return url;
+    return '/_vercel/image?url=' + encodeURIComponent(url) + '&w=' + w + '&q=72';
+  }
   function swapImg(img, src, alt, cb) {
     if (!img || !src) return;
     // 정적 src 가 이미 API 가 줄 이미지와 같으면(운영: 절대 URL 일치) 다시 받지 않고 그대로 둔다.
@@ -629,8 +634,11 @@
     return parts.join(' · ');
   }
 
-  fetch('/api/gallery', { headers: { 'Accept': 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+  // SSR-lite: 서버가 이미 데이터를 심어줬으면(__TT_DATA__) fetch 없이 즉시 사용
+  (window.__TT_DATA__ && window.__TT_DATA__.gallery
+    ? Promise.resolve(window.__TT_DATA__.gallery)
+    : fetch('/api/gallery', { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }))
     .then(function (d) {
       var ps = (d && d.projects) || [];
       if (!ps.length) return;
@@ -639,7 +647,7 @@
       var cover = document.querySelector('.panel--cover .photo');
       var sh0 = ps[0].shots[0];
       if (cover && sh0) {
-        swapImg(cover.querySelector('img'), sh0.src, ps[0].title + ' — ' + (sh0.note || sh0.label || '인테리어'));
+        swapImg(cover.querySelector('img'), opt(sh0.src, 1600), ps[0].title + ' — ' + (sh0.note || sh0.label || '인테리어'));
         cover.setAttribute('data-label', ps[0].title + (sh0.label ? ' — ' + sh0.label : ''));
       }
 
@@ -671,7 +679,7 @@
         if (m) m.textContent = pieceMeta(p);
         if (n && s && s.note) n.textContent = s.note;
         if (ph && s) {
-          swapImg(ph.querySelector('img'), s.src, p.title + ' — ' + (s.note || s.label || '인테리어'),
+          swapImg(ph.querySelector('img'), opt(s.src, 1280), p.title + ' — ' + (s.note || s.label || '인테리어'),
             function (w, h) { setOrient(el, w, h); });
           ph.setAttribute('data-label', p.title);
         }
@@ -774,8 +782,11 @@
   var els = document.querySelectorAll('[data-content]');
   if (!els.length) return;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  fetch('/api/content', { headers: { 'Accept': 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+  // SSR-lite: 서버가 이미 데이터를 심어줬으면(__TT_DATA__) fetch 없이 즉시 사용
+  (window.__TT_DATA__ && window.__TT_DATA__.content
+    ? Promise.resolve(window.__TT_DATA__.content)
+    : fetch('/api/content', { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }))
     .then(function (d) {
       var c = (d && d.content) || {};
       els.forEach(function (el) {

@@ -370,6 +370,12 @@ body {
     U('1598928506311-c55ded91a20c'), U('1600566753086-00f18fb6b3ea'), U('1538688525198-9b88f6f53126')
   ];
   var FB = ['photo-01.jpg','photo-02.jpg','photo-03.jpg','photo-04.jpg','photo-05.jpg'];
+  // Vercel 이미지 최적화 — 원본(노션 S3 등)을 리사이즈·WebP·엣지캐시로 서빙.
+  // 노션에서 이미지를 바꾸면 원본 URL 이 바뀌므로 자동으로 새 이미지가 최적화되어 뜬다.
+  function opt(url, w) {
+    if (!url || (!/^https?:\/\//.test(url) && url.indexOf('/api/gimg') !== 0)) return url; // 상대경로(폴백)는 그대로
+    return '/_vercel/image?url=' + encodeURIComponent(url) + '&w=' + w + '&q=72';
+  }
   var _i = 0;
   function X(){ var s = POOL[_i % POOL.length]; _i++; return s; }
   function S(src, label, note) {
@@ -495,9 +501,10 @@ body {
       var b = document.createElement('button');
       b.className = 'vw-thumb' + (k===curS ? ' is-on' : '');
       b.type = 'button';
-      b.innerHTML = '<img src="'+sh.src+'" alt="'+p.title+' '+sh.label+'" loading="lazy" '+
-                    'onerror="this.onerror=null;this.src=\''+sh.fb+'\'" />'+
-                    '<span class="vw-thumb__lab">'+sh.label+'</span>';
+      b.innerHTML = '<img src="'+opt(sh.src,384)+'" alt="'+p.title+'" loading="lazy" '+
+                    'data-orig="'+encodeURI(sh.src)+'" data-fb="'+sh.fb+'" '+
+                    'onerror="if(this.src!==this.dataset.orig){this.src=this.dataset.orig;}else{this.onerror=null;this.src=this.dataset.fb;}" />'+
+                    (sh.label ? '<span class="vw-thumb__lab">'+sh.label+'</span>' : '');
       b.addEventListener('click', function(){ selectShot(k); });
       stripEl.appendChild(b);
     });
@@ -543,7 +550,8 @@ body {
   // 하이브리드 전환 — 데스크톱(>1024px): 빠른 크로스페이드.
   //                  태블릿·모바일(≤1024px): 진행 방향으로 슬라이드(밀림).
   var fadeT, fadeToken = 0;
-  function setFb(el, fb){ el.onerror = function(){ el.onerror=null; el.src = fb; }; }
+  // 최적화 이미지 실패 → 원본(orig) 먼저, 그것도 실패하면 폴백 사진(fb)
+  function setFb(el, fb, orig){ el.onerror = function(){ if (orig && el.src.indexOf('/_vercel/image') >= 0) { el.src = orig; } else { el.onerror = null; el.src = fb; } }; }
   function fadeIn() { requestAnimationFrame(function(){ stageEl.classList.remove('is-fading'); }); }
   function isSlide(){ return window.matchMedia('(max-width: 1024px)').matches; }
   function resetImgStyle(){ imgEl.style.transition=''; imgEl.style.transform=''; imgEl.style.opacity=''; }
@@ -562,9 +570,9 @@ body {
     if (instant) {
       resetImgStyle();
       stageEl.classList.remove('is-fading');
-      setFb(imgEl, sh.fb);
-      imgEl.alt = p.title+' — '+sh.label;
-      imgEl.src = sh.src;
+      setFb(imgEl, sh.fb, sh.src);
+      imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
+      imgEl.src = opt(sh.src,1600);
       return;
     }
     var slide = isSlide() && !!dir;       // 방향이 있을 때만 슬라이드(없으면 페이드)
@@ -581,8 +589,8 @@ body {
     // 2) 보이지 않는 상태에서 src 교체
     fadeT = setTimeout(function () {
       if (token !== fadeToken) return;  // 그 사이 또 넘겼으면 최신 것만 처리
-      setFb(imgEl, sh.fb);
-      imgEl.alt = p.title+' — '+sh.label;
+      setFb(imgEl, sh.fb, sh.src);
+      imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
       var onReady = function () {
         imgEl.removeEventListener('load', onReady);
         if (token !== fadeToken) return;
@@ -607,7 +615,7 @@ body {
         }
       };
       imgEl.addEventListener('load', onReady);
-      imgEl.src = sh.src;
+      imgEl.src = opt(sh.src,1600);
       if (imgEl.complete) onReady();      // 캐시된 이미지 대비
     }, slide ? 220 : 260);                // 슬라이드/페이드아웃 완료 후 교체
   }
@@ -804,9 +812,34 @@ body {
       };
     }).filter(function (p) { return p.title; });
   }
+  // 전체 데이터(이미지 포함)를 뷰어 프로젝트로 — 점진 로딩 없이 바로 사용.
+  // (shot 매핑은 boot 내부 mapShots 와 동일한 형태로 인라인 — mapShots 는 이 스코프 밖)
+  function mapFull(apiProjects) {
+    return apiProjects.map(function (p, i) {
+      return {
+        id: p.id,
+        no: p.no || ('0' + (i + 1)).slice(-2),
+        cat: p.cat || 'all',
+        catLabel: p.catLabel || '',
+        title: p.title || '',
+        meta: p.meta || '',
+        loc: p.loc || '',
+        shots: (p.shots || []).map(function (s, k) {
+          return { src: s.src, fb: FB[k % FB.length], label: s.label || '', note: s.note || '' };
+        }),
+        _loaded: true,
+      };
+    }).filter(function (p) { return p.title && p.shots.length; });
+  }
   function start() {
     var done = false;
     function go(projects, progressive) { if (done) return; done = true; boot(projects, progressive); }
+    // SSR-lite: 서버가 전체 데이터를 심어줬으면(__TT_DATA__) fetch 없이 즉시 — 점진 로딩 off
+    var TT = window.__TT_DATA__ && window.__TT_DATA__.gallery;
+    if (TT && TT.projects && TT.projects.length) {
+      var full = mapFull(TT.projects);
+      if (full.length) { go(full, false); return; }
+    }
     // 느리거나 실패해도 8초 뒤엔 하드코딩 폴백으로 화면을 띄움
     var t = setTimeout(function () { go(FALLBACK_PROJECTS, false); }, 8000);
     fetch('/api/gallery?meta=1', { headers: { 'Accept': 'application/json' } })

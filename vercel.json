@@ -1,14 +1,30 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "headers": [
+  "images": {
+    "sizes": [384, 640, 828, 1200, 1600, 2048],
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "**.amazonaws.com" },
+      { "protocol": "https", "hostname": "i.ytimg.com" },
+      { "protocol": "https", "hostname": "teli-teri.vercel.app" }
+    ],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 3600
+  },
+  "functions": {
+    "api/page-home.js": { "includeFiles": "index.html" },
+    "api/page-about.js": { "includeFiles": "about.html" },
+    "api/page-gallery.js": { "includeFiles": "gallery.html" }
+  },
+  "routes": [
     {
-      "source": "/gallery/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=1800, stale-while-revalidate=3600"
-        }
-      ]
-    }
+      "src": "/gallery/(.*)",
+      "headers": { "Cache-Control": "public, max-age=1800, stale-while-revalidate=3600" },
+      "continue": true
+    },
+    { "src": "/", "dest": "/api/page-home" },
+    { "src": "/index\\.html", "dest": "/api/page-home" },
+    { "src": "/about\\.html", "dest": "/api/page-about" },
+    { "src": "/gallery\\.html", "dest": "/api/page-gallery" },
+    { "handle": "filesystem" }
   ]
 }
