@@ -133,7 +133,8 @@
 .vw-stage__shadow { position:absolute; inset: clamp(20px,2.6vw,40px) clamp(26px,3vw,56px);
   background: radial-gradient(120% 120% at 50% 42%, transparent 62%, color-mix(in oklab, var(--fg) 3.5%, transparent)); pointer-events:none; }
 .vw-stage__img { display:flex; align-items:center; justify-content:center;
-  max-width:100%; max-height:100%; cursor: zoom-in; }
+  position: relative; max-width:100%; max-height:100%; cursor: zoom-in; }
+.vw-ghost { pointer-events:none; }
 .vw-stage img {
   /* 핵심: 높이를 '백분율 체인'(부모 → 그리드 1fr)에 의존하지 않고 vh 로 직접 고정.
      그래야 넓은 화면에서 폭이 무한정 커지며 위아래가 잘리는 일이 없음.
@@ -569,47 +570,58 @@ body {
     void imgEl.offsetHeight;
     requestAnimationFrame(function () { imgEl.style.filter = ''; });
   }
-  // 이미지 전환 — 방향이 있는 넘김(화살표·스와이프·키보드)은 좌우 슬라이드,
-  // 방향 없는 이동(썸네일 클릭·첫 표시)은 즉시 교체. 페이드 없음(눈부심 방지).
-  // 인접 이미지가 프리로드돼 있어 대기 없이 부드럽게 밀려 넘어간다.
+  // 이미지 전환 — 방향이 있는 넘김(화살표·스와이프·키보드)은 "얌전한 슬라이드":
+  // 이전 이미지(고스트)가 살짝 밀리며 부드럽게 사라지고, 새 이미지는 작은 거리만 밀려
+  // 들어온다(불투명 유지 → 배경 깜빡임 없음). 방향 없는 이동(썸네일·첫 표시)은 즉시 교체.
+  // 인접 이미지가 프리로드돼 있어 대기 없이 부드럽다.
   function showImage(p, instant, dir) {
     var sh = p.shots[curS];
-    if (!sh) { imgEl.removeAttribute('src'); imgEl.alt = ''; return; } // 아직 로드 전
-    var token = ++fadeToken;              // 빠르게 넘길 때 이전 전환 취소용
+    if (!sh) { imgEl.removeAttribute('src'); imgEl.alt = ''; return; }
+    var token = ++fadeToken;
     clearTimeout(fadeT);
+    var host = imgEl.parentNode;
+    var stale = host.querySelector('.vw-ghost'); if (stale) stale.remove(); // 연속 넘김 대비
+    var hadImg = !!(imgEl.currentSrc || imgEl.getAttribute('src'));
     setFb(imgEl, sh.fb, sh.src);
     imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
     var url = opt(sh.src, 1600);
-    preloadAround(p);                     // 다음/이전을 미리 로드
-    if (instant || !dir) {                // 첫 표시·썸네일: 즉시 교체
-      imgEl.style.transition = ''; imgEl.style.transform = '';
-      stageEl.classList.remove('is-fading');
-      imgEl.src = url;
-      return;
+    preloadAround(p);
+    if (instant || !dir || !hadImg) {     // 첫 표시·썸네일: 즉시 교체
+      imgEl.style.transition = ''; imgEl.style.transform = ''; imgEl.style.opacity = '';
+      imgEl.src = url; return;
     }
-    var off = stageEl.offsetWidth || window.innerWidth;
-    // 1) 현재 이미지를 진행 방향으로 밀어냄
-    imgEl.style.transition = 'transform .2s cubic-bezier(.4,0,1,1)';
-    imgEl.style.transform = 'translate3d(' + (dir > 0 ? -off : off) + 'px,0,0)';
-    // 2) 밀려난 뒤(프리로드된) 새 이미지로 교체 → 반대편 끝에서 가운데로 슬라이드인
-    fadeT = setTimeout(function () {
-      if (token !== fadeToken) return;
-      imgEl.src = url;
-      var slideIn = function () {
-        if (token !== fadeToken) return;
-        imgEl.style.transition = 'none';
-        imgEl.style.transform = 'translate3d(' + (dir > 0 ? off : -off) + 'px,0,0)';
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          if (token !== fadeToken) return;
-          imgEl.style.transition = 'transform .26s cubic-bezier(.22,.61,.36,1)';
-          imgEl.style.transform = 'translate3d(0,0,0)';
-          var onEnd = function () { imgEl.removeEventListener('transitionend', onEnd); if (token === fadeToken) repaintShadow(); };
-          imgEl.addEventListener('transitionend', onEnd);
-        }); });
-      };
-      if (imgEl.complete) slideIn();
-      else { var h = function () { imgEl.removeEventListener('load', h); slideIn(); }; imgEl.addEventListener('load', h); }
-    }, 200);
+    // 현재 이미지를 고스트로 복제해 원래 자리에 겹쳐둠
+    var ghost = imgEl.cloneNode(false);
+    ghost.className = (imgEl.className ? imgEl.className + ' ' : '') + 'vw-ghost';
+    ghost.style.cssText = 'position:absolute;margin:0;left:' + imgEl.offsetLeft + 'px;top:' + imgEl.offsetTop +
+      'px;width:' + imgEl.offsetWidth + 'px;height:' + imgEl.offsetHeight + 'px;transition:none;transform:translate3d(0,0,0);opacity:1;';
+    host.appendChild(ghost);
+    // 새 이미지: 작은 오프셋에서 시작(불투명), 고스트 아래에서 대기
+    imgEl.style.transition = 'none'; imgEl.style.opacity = '1';
+    imgEl.style.transform = 'translate3d(' + (dir > 0 ? 22 : -22) + 'px,0,0)';
+    imgEl.src = url;
+    var run = function () {
+      if (token !== fadeToken) { if (ghost.parentNode) ghost.remove(); return; }
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (token !== fadeToken) { if (ghost.parentNode) ghost.remove(); return; }
+        var E = '.42s cubic-bezier(.33,0,.2,1)';   // 부드러운 감속
+        imgEl.style.transition = 'transform ' + E;
+        imgEl.style.transform = 'translate3d(0,0,0)';
+        ghost.style.transition = 'transform ' + E + ', opacity ' + E;
+        ghost.style.transform = 'translate3d(' + (dir > 0 ? -46 : 46) + 'px,0,0)';
+        ghost.style.opacity = '0';
+        var done = function () {
+          imgEl.removeEventListener('transitionend', done);
+          if (ghost.parentNode) ghost.remove();
+          imgEl.style.transition = ''; imgEl.style.transform = ''; imgEl.style.opacity = '';
+          if (token === fadeToken) repaintShadow();
+        };
+        imgEl.addEventListener('transitionend', done);
+        fadeT = setTimeout(done, 650);    // 안전망
+      }); });
+    };
+    if (imgEl.complete) run();
+    else { var h = function () { imgEl.removeEventListener('load', h); run(); }; imgEl.addEventListener('load', h); }
   }
 
   // ── 점진 로딩: 프로젝트별 이미지를 처음 볼 때 가져옴 ──────────────
