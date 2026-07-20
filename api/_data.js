@@ -401,7 +401,6 @@ function aboutPseudoRow(marked) {
     '키': title, '제목': title, '이름': title, '수단': title, '라벨': title,
     '값': body, '내용': body, '설명': body, '본문': body,
     '날짜': aux, '부제': aux, 'url': link, '링크': link, '주소': link,
-    '순서': marked['순서'] || '',
   };
 }
 
@@ -410,14 +409,17 @@ function aboutPseudoRow(marked) {
  * 섹션·종류로 그룹핑 후 buildSectionModel 로 렌더 모델을 만든다. 미설정이면 null.
  *
  * 노션 편집(문구·행·이미지 URL/파일)이 (엣지캐시 ~5분 내) 자동 반영된다. 섹션 순서는
- * 페이지 디자인상 고정(ABOUT_ORDER)이라 비개발자가 실수로 깨뜨릴 수 없다. '공개' 체크
- * 해제로 개별 행 숨김. 파서는 관대하다(빈 값·미지의 종류·순서 없음 모두 안전 처리).
+ * 페이지 디자인상 고정(ABOUT_ORDER), 섹션 내 항목 순서는 노션 표의 행 위치(위→아래)로
+ * 고정 — 순서 숫자 컬럼이 없어 관리 실수 여지가 없다. '공개' 체크 해제로 개별 행 숨김.
  * @returns {Promise<{ sections: AboutSection[] } | null>}
  */
 async function getAboutSections() {
   const dbId = aboutDbId();
   if (!hasToken() || !dbId) return null;
   const pages = await queryAllRows(dbId); // 단일 DB 1쿼리 (≤100행이면 1콜)
+  // 노션 기본 조회는 삽입 역순 → 뒤집으면 표의 위→아래(=행 위치) 순서. 항목 순서는 이 위치로 고정.
+  // (내용 편집은 위치 불변, 새 행은 맨 아래에 추가 → 안정적. 재배치는 노션에서 행을 옮겨 재시딩.)
+  pages.reverse();
 
   /** @type {any} */
   const bySec = {};
@@ -430,26 +432,23 @@ async function getAboutSections() {
     const type = ABOUT_SEC2TYPE[(marked['섹션'] || '').trim()];
     if (!type) continue;
     const kind = (marked['종류'] || '').trim();
-    const no = parseFloat(marked['순서']);
     const b = bySec[type] || (bySec[type] = { kinds: {}, images: [] });
     if (kind === '이미지') {
       const src = aboutImageSrc(pg);
-      if (src) b.images.push({ src: src, caption: marked['보조'] || marked['제목'] || '', no: no });
+      if (src) b.images.push({ src: src, caption: marked['보조'] || marked['제목'] || '' });
     } else if (kind) {
-      (b.kinds[kind] || (b.kinds[kind] = [])).push({ marked: marked, no: no });
+      (b.kinds[kind] || (b.kinds[kind] = [])).push(marked);
     }
   }
 
-  const byNo = function (a, c) { return (isNaN(a.no) ? 9999 : a.no) - (isNaN(c.no) ? 9999 : c.no); };
   const sections = [];
   ABOUT_ORDER.forEach(function (type, i) {
     const b = bySec[type];
     if (!b) return;
     const dbs = Object.keys(b.kinds).map(function (kind) {
-      return { title: kind, rows: b.kinds[kind].slice().sort(byNo).map(function (x) { return aboutPseudoRow(x.marked); }) };
+      return { title: kind, rows: b.kinds[kind].map(aboutPseudoRow) };
     });
-    const images = b.images.slice().sort(byNo).map(function (im) { return { src: im.src, caption: im.caption }; });
-    const model = buildSectionModel(type, dbs, images);
+    const model = buildSectionModel(type, dbs, b.images);
     if (model) { model.order = i; sections.push(model); }
   });
   return { sections: sections };

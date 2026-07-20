@@ -7,8 +7,8 @@
      · 제목(Title) : 이 행이 무엇인지 (예: "큰 제목", "발견 단계", "영상 1")
      · 섹션(Select): 랜딩 / 소개 / 대표 / 과정 / 영상 / 오시는길
      · 종류(Select): 문구 / 문단 / 단계 / 구성요소 / 영상 / 교통 / 링크 / 이미지
-     · 순서(Number): 같은 섹션·종류 안에서의 순서
      · 내용(Text)  : 값·본문
+     (항목 순서는 노션 표의 행 위치(위→아래)로 정해진다 — 순서 숫자 컬럼 없음)
      · 보조(Text)  : 부가(영상 날짜, 이미지 설명 등)
      · 링크(URL)   : 영상/지도/링크 주소
      · 이미지(Files): 업로드 또는 외부 URL
@@ -139,7 +139,6 @@ function rowProps(r) {
     '종류': { select: { name: r.kind } },
     '공개': { checkbox: true },
   };
-  if (r.no != null) p['순서'] = { number: r.no };
   if (r.body != null) p['내용'] = { rich_text: mkRich(r.body) };
   if (r.aux != null) p['보조'] = { rich_text: mkRich(r.aux) };
   if (r.link != null) p['링크'] = { url: r.link };
@@ -151,7 +150,6 @@ const DB_SCHEMA = {
   '제목': { title: {} },
   '섹션': { select: { options: SEC.map((n) => ({ name: n, color: SEC_COLOR[n] })) } },
   '종류': { select: { options: KIND.map((n) => ({ name: n, color: KIND_COLOR[n] })) } },
-  '순서': { number: {} },
   '내용': { rich_text: {} },
   '보조': { rich_text: {} },
   '링크': { url: {} },
