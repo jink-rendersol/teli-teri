@@ -146,7 +146,7 @@
   max-width:100%; max-height: clamp(300px, 60vh, 760px);
   object-fit: contain; object-position: center;
   filter: saturate(.92) drop-shadow(0 24px 30px color-mix(in oklab, var(--fg) 22%, transparent));
-  opacity: 1; transition: opacity .25s ease;
+  opacity: 1; transition: opacity .13s ease;
 }
 .vw-stage.is-fading img { opacity: 0; }
 
@@ -553,72 +553,37 @@ body {
   var fadeT, fadeToken = 0;
   // 최적화 이미지 실패 → 원본(orig) 먼저, 그것도 실패하면 폴백 사진(fb)
   function setFb(el, fb, orig){ el.onerror = function(){ if (orig && el.src.indexOf('/_vercel/image') >= 0) { el.src = orig; } else { el.onerror = null; el.src = fb; } }; }
-  function fadeIn() { requestAnimationFrame(function(){ stageEl.classList.remove('is-fading'); }); }
-  function isSlide(){ return window.matchMedia('(max-width: 1024px)').matches; }
-  function resetImgStyle(){ imgEl.style.transition=''; imgEl.style.transform=''; imgEl.style.opacity=''; }
-  // iOS Safari: 슬라이드 transform 정착 후 drop-shadow가 다시 안 그려지는 버그 →
-  // 필터를 한 프레임 비웠다 복원해 강제 리페인트(스크롤이 하던 일을 코드로 대신).
-  function repaintShadow(){
-    imgEl.style.filter = 'saturate(.92)';   // drop-shadow 잠시 제거
-    void imgEl.offsetHeight;                // 강제 reflow
-    requestAnimationFrame(function(){ imgEl.style.filter = ''; }); // CSS 값으로 복원 → 다시 그려짐
+  // 인접 이미지(다음·이전·다다음)를 미리 브라우저 캐시에 올려둠 → 넘길 때 네트워크 대기 없이 즉각.
+  function preloadAround(p) {
+    var shots = (p && p.shots) || [];
+    if (shots.length < 2) return;
+    [1, -1, 2].forEach(function (d) {
+      var s = shots[((curS + d) % shots.length + shots.length) % shots.length];
+      if (s && s.src) { var im = new Image(); im.decoding = 'async'; im.src = opt(s.src, 1600); }
+    });
   }
+  // 이미지 전환 — 짧은 크로스페이드 하나로 통일(슬라이드·load 대기·그림자 훅 제거).
+  // 인접 이미지가 프리로드돼 있어 교체가 즉각적이라 애니메이션을 길게 둘 필요가 없다.
   function showImage(p, instant, dir) {
     var sh = p.shots[curS];
     if (!sh) { imgEl.removeAttribute('src'); imgEl.alt = ''; return; } // 아직 로드 전
-    var token = ++fadeToken;            // 빠르게 넘길 때 이전 전환 취소용
+    var token = ++fadeToken;              // 빠르게 넘길 때 이전 전환 취소용
     clearTimeout(fadeT);
-    if (instant) {
-      resetImgStyle();
-      stageEl.classList.remove('is-fading');
-      setFb(imgEl, sh.fb, sh.src);
-      imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
-      imgEl.src = opt(sh.src,1600);
-      return;
-    }
-    var slide = isSlide() && !!dir;       // 방향이 있을 때만 슬라이드(없으면 페이드)
-    // 슬라이드는 페이드 없이 무대 폭만큼 완전히 밀어내고 반대편에서 들어옴
-    var off = slide ? (stageEl.offsetWidth || window.innerWidth) : 0;
-    // 1) 현재 이미지를 진행 방향으로 내보냄(슬라이드) 또는 페이드아웃
-    if (slide) {
-      imgEl.style.transition = 'transform .22s cubic-bezier(.4,0,1,1)';
-      imgEl.style.transform = 'translate3d(' + (dir > 0 ? -off : off) + 'px,0,0)';
-    } else {
-      resetImgStyle();
-      stageEl.classList.add('is-fading');
-    }
-    // 2) 보이지 않는 상태에서 src 교체
+    imgEl.style.transition = ''; imgEl.style.transform = ''; imgEl.style.opacity = '';
+    setFb(imgEl, sh.fb, sh.src);
+    imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
+    var url = opt(sh.src, 1600);
+    preloadAround(p);                     // 다음/이전을 미리 로드
+    if (instant) { stageEl.classList.remove('is-fading'); imgEl.src = url; return; }
+    // 짧게 페이드아웃 → (프리로드된) 새 이미지로 교체 → 페이드인. 로드 대기 없음.
+    stageEl.classList.add('is-fading');
     fadeT = setTimeout(function () {
-      if (token !== fadeToken) return;  // 그 사이 또 넘겼으면 최신 것만 처리
-      setFb(imgEl, sh.fb, sh.src);
-      imgEl.alt = p.title + (sh.note ? ' — ' + sh.note : '');
-      var onReady = function () {
-        imgEl.removeEventListener('load', onReady);
-        if (token !== fadeToken) return;
-        if (slide) {
-          // 3) 들어오는 쪽 끝에서 출발해 가운데로 슬라이드인 (페이드 없음)
-          imgEl.style.transition = 'none';
-          imgEl.style.opacity = '1';
-          imgEl.style.transform = 'translate3d(' + (dir > 0 ? off : -off) + 'px,0,0)';
-          requestAnimationFrame(function(){ requestAnimationFrame(function(){
-            if (token !== fadeToken) return;
-            imgEl.style.transition = 'transform .34s cubic-bezier(.22,.61,.36,1)';
-            imgEl.style.transform = 'translate3d(0,0,0)';
-            var onEnd = function(){
-              imgEl.removeEventListener('transitionend', onEnd);
-              if (token !== fadeToken) return;
-              repaintShadow();           // 정착 직후 그림자 강제 리페인트
-            };
-            imgEl.addEventListener('transitionend', onEnd);
-          }); });
-        } else {
-          fadeIn();                      // 3) 로드 완료 → 0에서 페이드인
-        }
-      };
-      imgEl.addEventListener('load', onReady);
-      imgEl.src = opt(sh.src,1600);
-      if (imgEl.complete) onReady();      // 캐시된 이미지 대비
-    }, slide ? 220 : 260);                // 슬라이드/페이드아웃 완료 후 교체
+      if (token !== fadeToken) return;    // 그 사이 또 넘겼으면 최신 것만
+      imgEl.src = url;
+      var reveal = function () { if (token === fadeToken) requestAnimationFrame(function () { stageEl.classList.remove('is-fading'); }); };
+      if (imgEl.complete) reveal();
+      else { var onLoad = function () { imgEl.removeEventListener('load', onLoad); reveal(); }; imgEl.addEventListener('load', onLoad); }
+    }, 130);
   }
 
   // ── 점진 로딩: 프로젝트별 이미지를 처음 볼 때 가져옴 ──────────────
