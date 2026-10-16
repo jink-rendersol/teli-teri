@@ -83,7 +83,7 @@ async function notion(p, method = 'GET', body) {
 const rt = (s) => [{ type: 'text', text: { content: String(s) } }];
 
 // ---- 데이터 정의 ----
-const SELECT = (names, color = 'default') => ({ select: { options: names.map((n, i) => ({ name: n, color: ['brown','orange','gray','yellow','green','blue','purple','red','pink','default'][i % 10] })) } });
+const SELECT = (names) => ({ select: { options: names.map((n, i) => ({ name: n, color: ['brown','orange','gray','yellow','green','blue','purple','red','pink','default'][i % 10] })) } });
 
 const GALLERY_SCHEMA = {
   '제목': { title: {} },

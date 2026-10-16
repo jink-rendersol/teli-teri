@@ -27,8 +27,6 @@
 <meta name="twitter:description" content="텔리테리(teli teri) — 주거·상업 인테리어 상담부터 설계·시공까지. 서울 송파." />
 <meta name="twitter:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
 <!-- 커버 후보(순서 1번) 이미지를 API 호출과 병렬로 미리 받아 캐시만 warm — 화면엔 안 띄워 플래시 없음.
@@ -303,8 +301,7 @@
 }
 .works__slide .piece { padding-inline: 0; }
 
-/* 6–8) outro — 전체 작업 · 맺음 · About 랜딩 푸터를 각 한 화면으로 분리 */
-.panel--list .windex { padding-block: 0; border-top: 0; }
+/* outro — 맺음 · About 랜딩 푸터 */
 .panel--cta .closing { padding-block: 0; border-top: 0; }
 
 /* footer 패널 — About으로 랜딩하는 큰 초대 + 콜로폰 */
@@ -332,29 +329,6 @@
   border-top: 1px solid var(--hairline);
   color: var(--faint); font-size: 12px; letter-spacing: 0.04em;
 }
-
-/* index — 전시 체크리스트 */
-.windex { padding-bottom: clamp(48px, 7vw, 96px); }
-.windex__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: clamp(24px, 3.5vw, 40px); }
-.windex__head h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.4vw, 32px); letter-spacing: -0.01em; }
-.windex__list { border-top: 1px solid var(--hairline); }
-.windex__row {
-  display: grid; grid-template-columns: 44px 1.4fr 1fr 0.7fr 24px;
-  align-items: baseline; gap: 16px;
-  padding-block: clamp(16px, 1.9vw, 24px);
-  border-bottom: 1px solid var(--hairline);
-  transition: transform 0.35s cubic-bezier(.22,.61,.21,1), color 0.3s;
-  color: var(--fg);
-}
-/* indent을 transform으로 처리 — padding은 border-box에서 트랙 폭을 줄여
-   이름 줄바꿈→행 높이 변화→중앙정렬 패널 전체가 밀리는 reflow를 일으킴 */
-.windex__row:hover { transform: translateX(12px); }
-.windex__row .n { font-size: 12px; color: var(--faint); letter-spacing: 0.04em; }
-.windex__row .nm { font-family: var(--serif); font-weight: 500; font-size: clamp(17px, 1.7vw, 22px); }
-.windex__row .ty { font-size: 13px; color: var(--muted); }
-.windex__row .yr { font-size: 13px; color: var(--faint); letter-spacing: 0.06em; }
-.windex__row .ar { text-align: right; color: var(--faint); transition: transform 0.3s; }
-.windex__row:hover .ar { transform: translateX(4px); color: var(--fg); }
 
 /* closing */
 .closing { padding-block: clamp(56px, 9vw, 120px); }
@@ -422,11 +396,7 @@
   .piece[data-orient="portrait"] .piece__media { max-width: 100%; margin-inline: auto; justify-content: center; }
   .piece__cap, .piece[data-orient="portrait"] .piece__cap { grid-template-columns: 1fr; gap: 8px; margin-top: clamp(14px, 2vh, 22px); }
   .piece__meta { text-align: left; }
-  .windex__row { grid-template-columns: 32px 1fr auto; }
-  .windex__row .ty, .windex__row .ar { display: none; }
   /* 터치 기기: 탭 시 고착되는 호버 모션이 레이아웃을 밀어내는 것 방지 */
-  .windex__row:hover { transform: none; }
-  .windex__row:hover .ar { transform: none; }
   .aboutland:hover { background: transparent; }
   .aboutland:hover .arrow { transform: none; }
   .deck-nav button:hover .deck-nav__lab { opacity: 0; }
