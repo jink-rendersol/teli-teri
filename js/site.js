@@ -70,7 +70,6 @@
       i = Math.max(0, Math.min(panels.length - 1, i));
       deck.scrollTo({ top: panels[i].offsetTop, behavior: 'smooth' });
     }
-    dots.forEach(function (d, i) { d.addEventListener('click', function () { goTo(i); }); });
 
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {

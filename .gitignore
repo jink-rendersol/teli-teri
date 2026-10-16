@@ -17,8 +17,6 @@ proposal.html
 
 # 환경변수 — Notion 토큰 등 시크릿(절대 커밋 금지). .env.example 만 추적
 .env
-.env.local
-.env.*.local
 .env.bkup
 
 # Node (서버리스 함수용 의존성이 생길 경우)
@@ -26,3 +24,8 @@ node_modules
 
 # Claude Code 로컬 작업 디렉터리/워크트리
 .claude/
+.env*.local
+
+# 로컬 에이전트 도구(사이트 소스/배포물 아님)
+.agents/
+skills-lock.json
