@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { safeJson, imageUrl: opt, escapeHtml: esc } = require('../assets/js/utils');
 const { getGalleryTop, getContent } = require('./_data');
 
 // 홈은 커버(1) + 대표작(3)만 쓰지만, 상위 항목에 이미지 없는 경우 대비 넉넉히 로드.
@@ -26,24 +27,12 @@ const HOME_TOP = 10;
 let TEMPLATE = null;
 function template() {
   if (TEMPLATE == null) {
-    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'pages', 'index.html'), 'utf8');
   }
   return TEMPLATE;
 }
 
-// 인라인 <script> 에 안전하게 넣을 JSON (</script>·주석 인젝션 방지)
-function safeJson(obj) {
-  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
-}
-
-function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
-
-// Vercel 이미지 최적화 URL (원본 리사이즈·WebP·엣지캐시). 상대경로/빈값은 그대로.
-function opt(url, w) {
-  const s = String(url == null ? '' : url);
-  if (!/^https?:\/\//.test(s) && s.indexOf('/api/gimg') !== 0) return s;
-  return '/_vercel/image?url=' + encodeURIComponent(s) + '&w=' + w + '&q=72';
-}
+const escAttr = esc;
 
 // 실패해도 페이지는 떠야 하므로 개별 오류는 null 로 흡수
 function quiet(promise, tag) {
@@ -105,7 +94,7 @@ module.exports = async function handler(req, res) {
       // 각 값은 해당 API 응답과 동일한 형태({projects,..}/{content:{..}}) — 클라이언트가 구분 없이 사용
       const blob = '<script>window.__TT_DATA__=' +
         safeJson({ gallery: gallery || null, content: content || null }) + '</script>';
-      html = html.replace('<script src="js/site.js"></script>', blob + '\n<script src="js/site.js"></script>');
+      html = html.replace('<!-- server:data -->', blob);
     }
   } catch (e) {
     console.error('[page-home] SSR 실패 — 정적 템플릿으로 폴백', e && e.message);

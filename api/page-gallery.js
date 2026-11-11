@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { safeJson } = require('../assets/js/utils');
 const { getGalleryFull } = require('./_data');
 
 // 프로젝트가 이보다 많으면 전체를 HTML 에 심지 않고(payload·렌더 상한)
@@ -23,14 +24,9 @@ const INJECT_CAP = 120;
 let TEMPLATE = null;
 function template() {
   if (TEMPLATE == null) {
-    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'gallery.html'), 'utf8');
+    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'pages', 'gallery.html'), 'utf8');
   }
   return TEMPLATE;
-}
-
-// 인라인 <script> 에 안전하게 넣을 JSON (</script>·주석 인젝션 방지)
-function safeJson(obj) {
-  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
 }
 
 module.exports = async function handler(req, res) {
@@ -50,8 +46,8 @@ module.exports = async function handler(req, res) {
     ]);
     if (gallery && gallery.projects && gallery.projects.length && gallery.projects.length <= INJECT_CAP) {
       const blob = '<script>window.__TT_DATA__=' + safeJson({ gallery: gallery }) + '</script>\n';
-      // 데이터 소비 스크립트(인라인 boot)보다 먼저 실행되도록 js/site.js 앞에 삽입
-      html = html.replace('<script src="js/site.js"></script>', blob + '<script src="js/site.js"></script>');
+      // 페이지 스크립트가 실행되기 전에 초기 데이터를 삽입한다.
+      html = html.replace('<!-- server:data -->', blob);
     } else if (gallery && gallery.projects && gallery.projects.length > INJECT_CAP) {
       console.log('[page-gallery] 프로젝트 ' + gallery.projects.length + '개 > ' + INJECT_CAP + ' → 점진 로딩 강등');
     }

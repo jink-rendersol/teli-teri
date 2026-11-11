@@ -1,9 +1,8 @@
 /* ============================================================
    GET /about.html  (vercel.json routes 로 연결)
    About SSR-lite — about.html 템플릿의 <main>…</main> 안쪽만
-   Notion "About 페이지 콘텐츠"(부모 페이지) 아래 섹션별 페이지에서
-   서버가 생성해 반환한다. 각 섹션 페이지의 "문구" 키/값 DB + 이미지로 렌더.
-   섹션 순서 = 페이지 순서(드래그), 항목 순서 = DB 행 순서.
+   Notion About 단일 DB를 섹션·종류로 묶어 서버에서 렌더한다.
+   섹션 순서는 페이지 디자인에 맞춰 고정한다.
    문구를 노션에서 편집하면 ~5분(엣지 캐시) 내 반영된다.
 
    head(SEO/JSON-LD)·nav·footer·<style>·<script> 는 템플릿 그대로 유지.
@@ -13,22 +12,19 @@
 
 const fs = require('fs');
 const path = require('path');
+const { imageUrl: opt, escapeHtml: esc } = require('../assets/js/utils');
 const { getAboutSections, pad2 } = require('./_data');
 
 let TEMPLATE = null;
 function template() {
   if (TEMPLATE == null) {
-    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'about.html'), 'utf8');
+    TEMPLATE = fs.readFileSync(path.join(process.cwd(), 'pages', 'about.html'), 'utf8');
   }
   return TEMPLATE;
 }
 
 /* ---------- 텍스트 헬퍼 (이스케이프 후 마커만 복원 → XSS 차단) ---------- */
 
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 // **…** → <strong>, *…* → <em> (이스케이프 이후에만 적용)
 function inline(s) {
   return esc(s)
@@ -36,12 +32,12 @@ function inline(s) {
     .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
 }
 function br(s) { return inline(s).replace(/\n/g, '<br>'); }
-function paras(s, firstStyle) {
+function paras(s, firstClass) {
   return String(s == null ? '' : s).split('\n')
     .map(function (l) { return l.trim(); })
     .filter(Boolean)
     .map(function (l, i) {
-      return '<p' + (i === 0 && firstStyle ? ' style="' + firstStyle + '"' : '') + '>' + inline(l) + '</p>';
+      return '<p' + (i === 0 && firstClass ? ' class="' + esc(firstClass) + '"' : '') + '>' + inline(l) + '</p>';
     }).join('\n        ');
 }
 // "키: 값" 줄들 → { one: {키:값}, many: {키:[값...]} } (way/link/trust 는 누적)
@@ -80,13 +76,6 @@ function ytThumb(u) {
   if (!id) { m = s.match(new RegExp('[?&]v=(' + ID + ')(?![A-Za-z0-9_-])', 'i')); if (m) id = m[1]; }
   if (!id || !new RegExp('^' + ID + '$').test(id)) return '';
   return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-}
-// Vercel 이미지 최적화 URL (원본 리사이즈·WebP·엣지캐시). 상대경로/빈값은 그대로.
-function opt(url, w) {
-  const s = String(url == null ? '' : url);
-  // http(s) 원본과 우리 이미지 프록시(/api/gimg·/api/aimg)만 최적화 대상
-  if (!/^https?:\/\//.test(s) && s.indexOf('/api/') !== 0) return s;
-  return '/_vercel/image?url=' + encodeURIComponent(s) + '&w=' + w + '&q=72';
 }
 
 const YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="yt-mark" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"></path></svg>';
@@ -144,7 +133,7 @@ function rOrigin(row) {
     '      <div class="origin__media reveal">' + media + '</div>\n' +
     '      <div class="origin__body reveal" data-delay="100">\n' +
     '        <p class="origin__pull">' + inline(row.sub) + '</p>\n' +
-    '        ' + paras(row.body, 'margin-top:1.4em;') + '\n' +
+    '        ' + paras(row.body, 'origin__story') + '\n' +
     '      </div>\n' +
     '    </div>\n' +
     '  </section>';
@@ -262,7 +251,7 @@ module.exports = async function handler(req, res) {
 
   try {
     // 시간예산 — cold 일 때 노션 조회가 늦으면 정적 <main> 그대로 반환(빈 화면 상한선).
-    // About 은 섹션별 미니DB가 많아 cold ~3.5s → 7s 로 여유(함수 타임아웃 10s 안).
+    // Notion 조회 시간예산을 넘으면 정적 회사 소개를 표시한다.
     const data = await Promise.race([
       getAboutSections(),
       new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 7000); }),

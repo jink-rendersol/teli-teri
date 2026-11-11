@@ -30,13 +30,13 @@
   },
   "functions": {
     "api/page-home.js": {
-      "includeFiles": "index.html"
+      "includeFiles": "pages/index.html"
     },
     "api/page-about.js": {
-      "includeFiles": "about.html"
+      "includeFiles": "pages/about.html"
     },
     "api/page-gallery.js": {
-      "includeFiles": "gallery.html"
+      "includeFiles": "pages/gallery.html"
     }
   },
   "routes": [
@@ -70,6 +70,10 @@
     {
       "src": "/gallery/(p0[3-9]-[1-4]\\.jpg)",
       "dest": "/assets/images/gallery/$1"
+    },
+    {
+      "src": "/consulting\\.html",
+      "dest": "/pages/consulting.html"
     },
     {
       "handle": "filesystem"

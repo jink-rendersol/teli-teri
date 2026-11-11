@@ -1,0 +1,312 @@
+/* ===== Home — 한 장씩 넘기는 풀스크린 미술관 덱 ===== */
+
+/* Home 내비는 전체 화면 커버 위에 고정한다. */
+.nav {
+  position: fixed; left: 0; right: 0; border-bottom: none;
+  background: transparent;
+}
+
+/* 덱 컨테이너: 자체 스크롤 + 세로 스냅 (바가 겹치므로 풀하이트) */
+.home-deck {
+  position: relative;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none; /* 리플로우 시 브라우저가 scrollTop을 몰래 밀어 스냅을 깨는 것 방지 */
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* 회벽은 공통 surface-plaster 클래스에서 적용한다. */
+}
+.home-deck::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.panel {
+  position: relative;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(36px, 7vh, 88px);
+}
+
+/* 1) full-bleed cover */
+.panel--cover { padding: 0; justify-content: stretch; }
+.cover__media { position: absolute; inset: 0; overflow: hidden; }
+.cover__media .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 커버: 노션 이미지가 오기 전엔 중립 회색 + 은은한 로딩 펄스, 준비되면 그 위로 페이드인.
+   엉뚱한 사진이 떴다 바뀌지 않게 고정 이미지는 두지 않는다. */
+.panel--cover .photo { background-color: oklch(87% 0.004 90); animation: coverLoading 1.8s ease-in-out infinite; }
+.panel--cover .photo:has(> img[src]) { animation: none; } /* 이미지 도착 → 펄스 정지 */
+.panel--cover .photo > img { opacity: 0; transition: opacity 0.35s ease; }
+@keyframes coverLoading {
+  0%, 100% { background-color: oklch(90% 0.003 90); }
+  50%      { background-color: oklch(83% 0.005 85); }
+}
+@media (prefers-reduced-motion: reduce) { .panel--cover .photo { animation: none; } }
+.cover__scrim {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--bg) 64%, transparent) 0%, transparent 15%),
+    linear-gradient(to bottom, transparent 58%, color-mix(in oklab, #1a1814 38%, transparent));
+  pointer-events: none;
+}
+/* 커버 위에서는 상단 바가 투명 — 이미지를 가리지 않고 심리스하게 */
+.nav--over {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.cover__bar {
+  position: relative; z-index: 2;
+  margin-top: auto;
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 24px; flex-wrap: wrap;
+  padding: 0 var(--gutter) clamp(26px, 5vh, 48px);
+  color: #fff;
+}
+.cover__bar .place { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.9; }
+.cover__bar .idx { font-size: 12px; letter-spacing: 0.16em; opacity: 0.66; }
+.cover__hint {
+  position: absolute; z-index: 2; left: 50%; bottom: clamp(20px, 4vh, 36px);
+  transform: translateX(-50%);
+  color: #fff; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0.8; transition: opacity 0.5s;
+}
+.home-deck.is-scrolled .cover__hint { opacity: 0; }
+.cover__hint .ln { width: 1px; height: 30px; background: currentColor; animation: hintLn 2.4s ease-in-out infinite; transform-origin: top; }
+@keyframes hintLn { 0%,100% { transform: scaleY(0.4); opacity: 0.3; } 50% { transform: scaleY(1); opacity: 0.9; } }
+
+/* 2) manifesto — 단 한 줄의 조용한 선언 */
+.manifesto { text-align: center; }
+.manifesto__kicker { display: block; margin-bottom: clamp(28px, 4vh, 48px); }
+.manifesto p {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(24px, 3.4vw, 46px);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  max-width: 20ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+/* 타이핑 효과 — 패널 진입 시 한 글자씩. 깜빡이는 가는 커서. */
+.manifesto p.is-typing { text-wrap: nowrap; }
+.type-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  margin-left: 0.04em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  opacity: 0.55;
+  animation: caretBlink 1.05s steps(1) infinite;
+}
+.type-caret.is-done { animation-duration: 1.3s; opacity: 0.32; }
+@keyframes caretBlink { 0%, 50% { opacity: 0.55; } 50.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .type-caret { display: none; }
+}
+
+/* 3–5) featured pieces — 한 화면에 한 작품. 단일 재사용 컴포넌트.
+   노션 이미지는 비율 정보가 없으므로, 로드 시 실제 비율을 측정해
+   data-orient(landscape/portrait/square)를 붙이면 레이아웃이 스스로 적응한다.
+   고정 높이 letterbox(회색 여백) 대신 이미지가 박스를 결정하고,
+   --piece-h 로 높이 상한만 둬 패널 안에 들어오게 한다. */
+.piece {
+  width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: var(--gutter);
+  --piece-h: clamp(300px, 58vh, 640px);
+}
+.piece__media { display: flex; justify-content: center; align-items: center; min-width: 0; }
+.piece__media .photo {
+  width: auto; height: auto; max-width: 100%;
+  aspect-ratio: auto; background: transparent; overflow: visible;
+  display: flex; justify-content: center; align-items: center;
+}
+.piece__media .photo > img {
+  position: static; width: auto; height: auto;
+  max-width: 100%; max-height: var(--piece-h);
+  object-fit: contain; display: block;
+}
+.piece__cap {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+  gap: 14px 40px; margin-top: clamp(20px, 2.6vh, 30px);
+}
+.piece__title { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -0.01em; line-height: 1.1; }
+.piece__meta { font-size: 12.5px; letter-spacing: 0.1em; color: var(--muted); text-align: right; white-space: nowrap; }
+.piece__note { grid-column: 1 / -1; color: var(--muted); font-size: clamp(14px, 1.2vw, 16px); max-width: 56ch; }
+.piece__more { grid-column: 1 / -1; margin-top: 8px; }
+
+/* --- 비율별 자동 적응 (data-orient, JS가 부여) --- */
+/* 가로형: 큰 이미지 + 캡션 아래 (기본) */
+.piece[data-orient="landscape"] { --piece-h: clamp(280px, 52vh, 600px); }
+
+/* 정사각: 폭을 줄여 중앙에 — 가로로 퍼지지 않게 */
+.piece[data-orient="square"] { max-width: 940px; --piece-h: clamp(260px, 48vh, 560px); }
+.piece[data-orient="square"] .piece__media { max-width: 740px; margin-inline: auto; }
+
+/* 세로형: 이미지와 캡션을 2단으로 — 좌우 빈 여백 대신 텍스트가 곁에 */
+.piece[data-orient="portrait"] {
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: auto minmax(260px, 0.9fr);
+  gap: clamp(28px, 4vw, 76px);
+  align-items: center;
+  --piece-h: clamp(300px, 58vh, 560px);
+}
+.piece[data-orient="portrait"] .piece__media { justify-content: flex-start; }
+.piece[data-orient="portrait"] .piece__cap {
+  grid-template-columns: 1fr; align-items: start; gap: 12px; margin-top: 0;
+}
+.piece[data-orient="portrait"] .piece__meta { text-align: left; white-space: normal; }
+
+/* 3) 대표작 캐러셀 — 한 섹션 안에서 좌우로 한 점씩.
+   세로 덱 스냅과 충돌하지 않게: 가로(스와이프/화살표)만 캐러셀이 갖고,
+   세로 제스처는 그대로 덱으로 통과시킨다. */
+/* 고정 nav(--nav-h)가 상단을 덮으므로, 보이는 영역 기준으로 콘텐츠가
+   가운데 오도록 위쪽에 nav 높이만큼을 더해 균형을 잡는다(상단 잘림·하단 여백 해소). */
+.panel--works { padding-top: calc(var(--nav-h) + clamp(14px, 2.6vh, 32px)); padding-bottom: clamp(14px, 2.6vh, 32px); }
+.works {
+  width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: var(--gutter);
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.4vh, 28px);
+}
+.works__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.works__nav { display: flex; align-items: center; gap: 14px; }
+.works__count { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.works__count b { color: var(--fg); font-weight: 500; }
+.works__arr {
+  -webkit-appearance: none; appearance: none; background: none; border: 0; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 50%; color: var(--fg);
+  font-size: 22px; line-height: 1; display: grid; place-items: center;
+  transition: background 0.2s, opacity 0.2s;
+}
+.works__arr:hover { background: color-mix(in oklab, var(--fg) 7%, transparent); }
+.works__arr[disabled] { opacity: 0.26; cursor: default; }
+.works__viewport { position: relative; flex: 0 1 auto; min-height: 0; overflow-x: clip; overflow-y: visible; }
+.works__track {
+  display: flex; height: auto; align-items: center;
+  transition: transform 0.62s cubic-bezier(0.4, 0, 0.1, 1);
+  will-change: transform;
+}
+.works__slide {
+  flex: 0 0 100%; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.works__slide[hidden] { display: none; }
+.works__slide .piece { padding-inline: 0; }
+
+/* outro — 맺음 · About 랜딩 푸터 */
+.panel--cta .closing { padding-block: 0; border-top: 0; }
+
+/* footer 패널 — About으로 랜딩하는 큰 초대 + 콜로폰 */
+.panel--foot { padding: 0; justify-content: stretch; }
+.aboutland {
+  flex: 1;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; text-decoration: none; color: var(--fg);
+  padding: clamp(56px, 10vh, 130px) var(--gutter);
+  transition: background 0.6s ease;
+}
+.aboutland:hover { background: color-mix(in oklab, var(--fg) 4%, transparent); }
+.aboutland .eyebrow { margin-bottom: clamp(22px, 3.4vh, 38px); }
+.aboutland h2 {
+  font-family: var(--serif); font-weight: 500;
+  font-size: clamp(30px, 5vw, 66px); line-height: 1.1; letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+.aboutland .link-arrow { margin-top: clamp(26px, 3.8vh, 42px); font-size: 15px; }
+.aboutland:hover .arrow { transform: translateX(5px); }
+.aboutland__colophon {
+  flex: 0 0 auto;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: clamp(20px, 3vh, 32px) var(--gutter);
+  border-top: 1px solid var(--hairline);
+  color: var(--faint); font-size: 12px; letter-spacing: 0.04em;
+}
+
+/* closing */
+.closing { padding-block: clamp(56px, 9vw, 120px); }
+.closing__inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: end; }
+.closing h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.16; letter-spacing: -0.02em; max-width: 16ch; }
+.closing__side { justify-self: end; text-align: right; }
+.closing__side .ln { display: block; color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 15px 26px;
+  background: var(--fg); color: var(--bg);
+  font-size: 15px; letter-spacing: 0.01em;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: gap .3s ease, background .3s ease, transform .3s ease;
+}
+.cta-btn:hover { gap: 18px; background: var(--accent); transform: translateY(-1px); }
+.cta-btn__arrow { transition: transform .3s ease; }
+.cta-btn:hover .cta-btn__arrow { transform: translateX(3px); }
+
+/* side dot navigation (JS가 생성) */
+.deck-nav {
+  position: fixed;
+  right: clamp(14px, 2vw, 26px);
+  top: 50dvh;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex; flex-direction: column; gap: 16px; align-items: flex-end;
+}
+.deck-nav button {
+  position: relative;
+  width: 9px; height: 9px; padding: 0;
+  border: 1px solid var(--faint); border-radius: 50%;
+  background: transparent; cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.deck-nav button:hover { border-color: var(--fg); }
+.deck-nav button.is-on { background: var(--fg); border-color: var(--fg); transform: scale(1.25); }
+.deck-nav__lab {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%) translateX(6px);
+  white-space: nowrap; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+}
+.deck-nav button:hover .deck-nav__lab,
+.deck-nav button.is-on .deck-nav__lab { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+/* 캐러셀 중앙 정렬은 base(.works justify-content:center + 뷰포트 콘텐츠 높이)에서
+   모든 폭에 공통 적용. 태블릿에선 이미지 높이 상한만 한 단계 낮춘다. */
+@media (max-width: 1024px) {
+  .piece, .piece[data-orient] { --piece-h: clamp(260px, 46vh, 480px); }
+}
+
+@media (max-width: 860px) {
+  /* 모바일: 패널 하나가 항상 한 화면에 들어오도록 이미지·패딩을 낮춰 내부 스크롤(스냅 깨짐) 방지.
+     모든 비율을 단일 컬럼으로 접고 높이 상한만 낮춘다(2단 세로형 → 1단). */
+  .panel { padding-block: clamp(20px, 3.4vh, 52px); }
+  /* 대표작 패널: 헤더가 고정 nav에 가리지 않게 위 패딩은 nav 높이만큼 유지하되,
+     아래 빈 여백은 이미지를 키워(아래 --piece-h) 빈 공간 자체를 줄여서 해소한다. */
+  .panel--works { padding-top: calc(var(--nav-h) + clamp(8px, 1.4vh, 16px)); padding-bottom: clamp(8px, 1.4vh, 16px); }
+  .piece, .piece[data-orient] {
+    display: block; max-width: 100%;
+    --piece-h: clamp(280px, 56vh, 520px);
+  }
+  .piece[data-orient="square"] .piece__media,
+  .piece[data-orient="portrait"] .piece__media { max-width: 100%; margin-inline: auto; justify-content: center; }
+  .piece__cap, .piece[data-orient="portrait"] .piece__cap { grid-template-columns: 1fr; gap: 8px; margin-top: clamp(14px, 2vh, 22px); }
+  .piece__meta { text-align: left; }
+  /* 터치 기기: 탭 시 고착되는 호버 모션이 레이아웃을 밀어내는 것 방지 */
+  .aboutland:hover { background: transparent; }
+  .aboutland:hover .arrow { transform: none; }
+  .deck-nav button:hover .deck-nav__lab { opacity: 0; }
+  .closing__inner { grid-template-columns: 1fr; gap: 28px; align-items: start; }
+  .closing__side { justify-self: start; text-align: left; }
+  .deck-nav { display: none; }
+  /* 좁은 폭에선 커버 바 텍스트와 가운데 "Scroll" 힌트가 겹쳐 — 터치 환경이라 힌트는 숨김 */
+  .cover__hint { display: none; }
+  .cover__bar { padding-bottom: clamp(20px, 4vh, 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-deck { scroll-snap-type: none; scroll-behavior: auto; }
+  .cover__hint .ln { animation: none; }
+}

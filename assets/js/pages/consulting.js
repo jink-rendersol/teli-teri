@@ -1,212 +1,6 @@
-/* Teli teri — 공유 인터랙션 (내비 + 스크롤 리빌) */
+/* Consulting: question navigation, validation and submission. */
 (function () {
   'use strict';
-
-  /* ---- mobile nav toggle ---- */
-  function initNav() {
-    var nav = document.querySelector('.nav');
-    if (!nav) return;
-    var burger = nav.querySelector('.nav__burger');
-    if (!burger) return;
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
-    // close on link tap (mobile)
-    nav.querySelectorAll('.nav__links a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        nav.classList.remove('is-open');
-        document.body.style.overflow = '';
-      });
-    });
-  }
-
-  /* ---- scroll reveal ---- */
-  function initReveal() {
-    var els = document.querySelectorAll('.reveal');
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window)) {
-      els.forEach(function (el) { el.classList.add('is-in'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          var delay = e.target.getAttribute('data-delay') || 0;
-          e.target.style.transitionDelay = delay + 'ms';
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---- home — 한 장씩 넘기는 풀스크린 덱 ---- */
-  function initHomeDeck() {
-    var deck = document.querySelector('.home-deck');
-    if (!deck) return;
-    var panels = Array.prototype.slice.call(deck.querySelectorAll('.panel'));
-    if (panels.length < 2) return;
-    var cur = 0;
-
-    // side dot navigation
-    var nav = document.createElement('div');
-    nav.className = 'deck-nav';
-    panels.forEach(function (p, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-label', (i + 1) + ' / ' + panels.length);
-      var lab = p.getAttribute('data-nav') || '';
-      if (lab) { var s = document.createElement('span'); s.className = 'deck-nav__lab'; s.textContent = lab; b.appendChild(s); }
-      b.addEventListener('click', function () { goTo(i); });
-      nav.appendChild(b);
-    });
-    deck.appendChild(nav);
-    var dots = Array.prototype.slice.call(nav.children);
-
-    function goTo(i) {
-      i = Math.max(0, Math.min(panels.length - 1, i));
-      deck.scrollTo({ top: panels[i].offsetTop, behavior: 'smooth' });
-    }
-
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            cur = panels.indexOf(e.target);
-            dots.forEach(function (d, n) { d.classList.toggle('is-on', n === cur); });
-            deck.classList.toggle('is-scrolled', cur > 0);
-            var navEl = document.getElementById('nav');
-            if (navEl) navEl.classList.toggle('nav--over', cur === 0);
-          }
-        });
-      }, { root: deck, threshold: 0.55 });
-      panels.forEach(function (p) { io.observe(p); });
-    } else { dots[0].classList.add('is-on'); }
-
-    document.addEventListener('keydown', function (e) {
-      if (!deck.isConnected) return;
-      var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(cur + 1); }
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(cur - 1); }
-      else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
-      else if (e.key === 'End') { e.preventDefault(); goTo(panels.length - 1); }
-    });
-    // 하단 여백 버그: OD 미리보기는 다른 탭으로 가면 Home 패널을 display:none 으로 숨겼다가
-    // 돌아오면 같은 크기로 다시 보여준다. 이때 scroll-snap 상태가 풀려 scrollTop 이 패널
-    // 경계와 어긋난 채 남아 하단에 여백이 생긴다. 사후 보정은 어긋난 프레임이 먼저 그려져
-    // 튕김이 보이므로, 탭 복귀 시 그냥 맨 위(0)로 되돌린다 — 0 은 항상 유효한 패널 경계라
-    // 어긋날 여백이 없고, 커버부터 다시 보게 된다.
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && deck.isConnected && deck.scrollTop !== 0) {
-        var sb = deck.style.scrollBehavior;
-        deck.style.scrollBehavior = 'auto';
-        deck.scrollTop = 0;
-        deck.style.scrollBehavior = sb;
-      }
-    });
-  }
-
-  /* ---- home 대표작 — 한 섹션 안 좌우 캐러셀 ----
-     세로 덱 스냅과 충돌 없이: 가로 스와이프/화살표/←→ 만 캐러셀이 갖고,
-     세로 제스처는 preventDefault 하지 않아 그대로 덱으로 통과시킨다. */
-  function initWorksCarousel() {
-    var panel = document.querySelector('.panel--works');
-    if (!panel) return;
-    var track = panel.querySelector('[data-works-track]');
-    var vp = panel.querySelector('[data-works-viewport]');
-    var slides = Array.prototype.slice.call(panel.querySelectorAll('.works__slide'));
-    if (!track || !vp || slides.length < 2) return;
-    var prev = panel.querySelector('[data-works-prev]');
-    var next = panel.querySelector('[data-works-next]');
-    var curEl = panel.querySelector('[data-works-cur]');
-    var totEl = panel.querySelector('[data-works-total]');
-    var i = 0;
-    function pad(n) { return (n < 10 ? '0' : '') + n; }
-    if (totEl) totEl.textContent = pad(slides.length);
-
-    function paint() {
-      track.style.transition = '';
-      track.style.transform = 'translateX(' + (-i * 100) + '%)';
-      if (curEl) curEl.textContent = pad(i + 1);
-      if (prev) prev.toggleAttribute('disabled', i <= 0);
-      if (next) next.toggleAttribute('disabled', i >= slides.length - 1);
-    }
-    function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); paint(); schedule(); }
-    if (prev) prev.addEventListener('click', function () { go(i - 1); });
-    if (next) next.addEventListener('click', function () { go(i + 1); });
-
-    /* 자동 넘김 — 3초마다 다음 작품으로(끝에서 처음으로 순환).
-       화면에 보일 때만 돌고, 호버·터치 중에는 멈춘다. 어떤 조작이든 타이머를 리셋. */
-    var AUTO = 3000, timer = null, visible = false, paused = false;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
-    function schedule() {
-      stopTimer();
-      if (reduce || !visible || paused || slides.length < 2) return;
-      timer = setTimeout(function () { go(i + 1 >= slides.length ? 0 : i + 1); }, AUTO);
-    }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (ents) {
-        ents.forEach(function (en) {
-          visible = en.isIntersecting && en.intersectionRatio >= 0.5;
-          visible ? schedule() : stopTimer();
-        });
-      }, { threshold: [0, 0.5, 1] }).observe(panel);
-    } else { visible = true; schedule(); }
-    vp.addEventListener('mouseenter', function () { paused = true; stopTimer(); });
-    vp.addEventListener('mouseleave', function () { paused = false; schedule(); });
-
-    // ←/→ 키 — 이 패널이 화면 중앙에 있을 때만 (덱의 ↑/↓ 와 역할 분리)
-    function inView() {
-      var r = panel.getBoundingClientRect();
-      var mid = window.innerHeight * 0.5;
-      return r.top < mid && r.bottom > mid;
-    }
-    document.addEventListener('keydown', function (e) {
-      if (!panel.isConnected || !inView()) return;
-      var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(i + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(i - 1); }
-    }, true);
-
-    // 터치 스와이프 — 가로만 잡고 세로는 통과
-    var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, dragging = false;
-    vp.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) return;
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-      dx = dy = 0; axis = null; dragging = true;
-      stopTimer();
-    }, { passive: true });
-    vp.addEventListener('touchmove', function (e) {
-      if (!dragging) return;
-      dx = e.touches[0].clientX - sx; dy = e.touches[0].clientY - sy;
-      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (axis === 'x') {
-        e.preventDefault();
-        track.style.transition = 'none';
-        track.style.transform = 'translateX(calc(' + (-i * 100) + '% + ' + dx + 'px))';
-      }
-    }, { passive: false });
-    vp.addEventListener('touchend', function () {
-      if (!dragging) return;
-      dragging = false;
-      if (axis === 'x') {
-        var th = Math.min(80, vp.clientWidth * 0.12);
-        if (dx <= -th) go(i + 1);
-        else if (dx >= th) go(i - 1);
-        else { paint(); schedule(); }
-      } else { schedule(); }
-      axis = null;
-    });
-
-    paint();
-  }
-
   /* ---- consulting — Typeform형 한 질문씩 흐름 ---- */
   function initTypeform() {
     var root = document.querySelector('[data-tf]');
@@ -222,10 +16,19 @@
     var i = 0;
 
     function ph() { return view.clientHeight; }
-    function layout() { qs.forEach(function (q) { q.style.height = ph() + 'px'; }); move(); }
-    function move() {
+    function layout() { qs.forEach(function (q) { q.style.height = ph() + 'px'; }); move(false); }
+    var focusTimer;
+    qs.forEach(function (q, n) {
+      var title = q.querySelector('.tf__qtitle');
+      if (!title) return;
+      title.id = 'question-' + n;
+      title.tabIndex = -1;
+      q.querySelectorAll('input, textarea, select').forEach(function (input) { input.setAttribute('aria-labelledby', title.id); });
+      q.querySelectorAll('.tf__opt').forEach(function (option) { option.setAttribute('aria-pressed', option.classList.contains('is-on') ? 'true' : 'false'); });
+    });
+    function move(shouldFocus) {
       track.style.transform = 'translateY(' + (-i * ph()) + 'px)';
-      qs.forEach(function (q, n) { q.classList.toggle('is-active', n === i); });
+      qs.forEach(function (q, n) { q.classList.toggle('is-active', n === i); q.inert = n !== i; q.setAttribute('aria-hidden', n !== i ? 'true' : 'false'); });
       var q = qs[i];
       var ci = content.indexOf(q);
       var chrome = ci > -1;
@@ -235,8 +38,11 @@
         if (curEl) curEl.textContent = ci + 1;
         if (bar) bar.style.width = (content.length > 1 ? (ci / (content.length - 1) * 100) : 100) + '%';
       } else if (q.hasAttribute('data-done') && bar) { bar.style.width = '100%'; }
-      var inp = q.querySelector('input, textarea');
-      if (inp) setTimeout(function () { try { inp.focus(); } catch (_) {} }, 440);
+      clearTimeout(focusTimer);
+      if (shouldFocus !== false) {
+        var target = q.hasAttribute('data-done') ? q.querySelector('.tf__qtitle') : q.querySelector('input, textarea, button, select');
+        if (target) focusTimer = setTimeout(function () { if (qs[i] === q) target.focus({ preventScroll: true }); }, 440);
+      }
     }
     function warn(q, on) {
       var w = q.querySelector('[data-warn]');
@@ -291,16 +97,16 @@
       loadingEl.classList.toggle('is-on', on);
       loadingEl.setAttribute('aria-hidden', on ? 'false' : 'true');
     }
-    // 파일 → base64 문자열(data URL 접두어 제거). 실패 시 빈 문자열.
+    // 파일 → base64 문자열. 읽기 실패 시 제출 전에 사용자에게 알린다.
     function readFileB64(file) {
-      return new Promise(function (resolve) {
+      return new Promise(function (resolve, reject) {
         var reader = new FileReader();
         reader.onload = function () {
           var res = String(reader.result || '');
           var comma = res.indexOf(',');
           resolve(comma >= 0 ? res.slice(comma + 1) : res);
         };
-        reader.onerror = function () { resolve(''); };
+        reader.onerror = function () { reject(Object.assign(new Error('file_read_failed'), { userMessage: '첨부 파일을 읽지 못했습니다. 다시 선택해 주세요.' })); };
         reader.readAsDataURL(file);
       });
     }
@@ -384,30 +190,41 @@
                                  function () { return { ok: r.ok, j: {} }; });
           })
           .then(function (res) {
-            if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || 'submit_failed');
+            if (!res.ok || !res.j || !res.j.ok) {
+              var error = new Error('submit_failed');
+              if (res.j && ['invalid_input', 'invalid_attachment', 'attachment_too_large'].indexOf(res.j.error) >= 0) error.userMessage = res.j.message;
+              throw error;
+            }
             submitting = false; setLoading(false);
+            var warning = root.querySelector('[data-attachment-warning]');
+            if (warning) {
+              var status = res.j.attachment && res.j.attachment.status;
+              warning.hidden = !status || status === 'none' || status === 'uploaded';
+              warning.textContent = status === 'filename_only' ? '상담은 접수되었지만 파일명만 저장되었습니다. 첨부 파일은 biz@rendersol.com으로 보내 주세요.' : '상담은 접수되었지만 첨부 파일을 저장하지 못했습니다. 파일은 biz@rendersol.com으로 보내 주세요.';
+            }
             i = doneIndex(); move();
           });
       })
-        .catch(function () {
+        .catch(function (error) {
           submitting = false; setLoading(false);
-          showSubmitError(q);
+          showSubmitError(q, error.userMessage);
         });
     }
 
     function next() {
+      if (submitting || qs[i].hasAttribute('data-done')) return;
       var q = qs[i];
       if (!valid(q)) return;
       if (q.hasAttribute('data-submit-step')) { doSubmit(q); return; } // 마지막: 제출
       if (i < qs.length - 1) { i++; move(); }
     }
-    function prev() { if (i > 0) { i--; move(); } }
+    function prev() { if (!submitting && !qs[i].hasAttribute('data-done') && i > 0) { i--; move(); } }
 
     track.querySelectorAll('[data-chip-group]').forEach(function (group) {
       var multi = group.hasAttribute('data-multi');
       group.addEventListener('click', function (e) {
         var opt = e.target.closest('.tf__opt');
-        if (!opt) return;
+        if (!opt || submitting) return;
         if (multi) { opt.classList.toggle('is-on'); }
         else {
           group.querySelectorAll('.tf__opt').forEach(function (c) { c.classList.remove('is-on'); });
@@ -415,6 +232,7 @@
           var q = opt.closest('[data-q]');
           setTimeout(function () { if (qs.indexOf(q) === i) next(); }, 300);
         }
+        group.querySelectorAll('.tf__opt').forEach(function (option) { option.setAttribute('aria-pressed', option.classList.contains('is-on') ? 'true' : 'false'); });
       });
     });
     track.querySelectorAll('[data-ok]').forEach(function (b) { b.addEventListener('click', next); });
@@ -439,8 +257,9 @@
     if (dn) dn.addEventListener('click', next);
 
     document.addEventListener('keydown', function (e) {
-      if (!root.isConnected) return;
+      if (!root.isConnected || !root.contains(e.target) || submitting) return;
       var inTa = e.target && e.target.tagName === 'TEXTAREA';
+      if (e.target.closest('button, a, select') && ['Enter', ' ', 'ArrowDown', 'ArrowUp'].indexOf(e.key) >= 0) return;
       if (e.key === 'Enter') { if (inTa && e.shiftKey) return; e.preventDefault(); next(); }
       else if (e.key === 'ArrowDown' || e.key === 'PageDown') { if (inTa) return; e.preventDefault(); next(); }
       else if (e.key === 'ArrowUp' || e.key === 'PageUp') { if (inTa) return; e.preventDefault(); prev(); }
@@ -494,11 +313,109 @@
     layout();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    initNav();
-    initReveal();
-    initHomeDeck();
-    initWorksCarousel();
-    initTypeform();
+  document.addEventListener('DOMContentLoaded', initTypeform);
+})();
+
+(function () {
+  // 입력을 고치기 시작하면 붉은 경고를 조용히 거둠
+  function clearWarn(inp) {
+    var q = inp.closest('[data-q]');
+    var w = q && q.querySelector('[data-warn]');
+    if (w && !w.hidden) { w.classList.remove('is-in'); w.hidden = true; }
+  }
+  // 착공 예정일: YYYY . MM . DD 자동 정렬
+  var d = document.querySelector('[data-datefmt]');
+  if (d) d.addEventListener('input', function () {
+    var n = d.value.replace(/\D/g, '').slice(0, 8);
+    var out = n.slice(0, 4);
+    if (n.length > 4) out += ' . ' + n.slice(4, 6);
+    if (n.length > 6) out += ' . ' + n.slice(6, 8);
+    d.value = out;
+    clearWarn(d);
+    if (d.classList.contains('is-bad') && /^\d{4} \. \d{2} \. \d{2}$/.test(out)) d.classList.remove('is-bad');
+  });
+  // 연락처: 숫자만 입력해도 자동으로 하이픈 삽입 (010-0000-0000 / 02-000-0000)
+  var p = document.querySelector('[data-phonefmt]');
+  if (p) p.addEventListener('input', function () {
+    var n = p.value.replace(/\D/g, '').slice(0, 11);
+    var out;
+    if (n.slice(0, 2) === '02') {
+      if (n.length < 3) out = n;
+      else if (n.length < 6) out = n.slice(0, 2) + '-' + n.slice(2);
+      else if (n.length < 10) out = n.slice(0, 2) + '-' + n.slice(2, 5) + '-' + n.slice(5);
+      else out = n.slice(0, 2) + '-' + n.slice(2, 6) + '-' + n.slice(6, 10);
+    } else {
+      if (n.length < 4) out = n;
+      else if (n.length < 8) out = n.slice(0, 3) + '-' + n.slice(3);
+      else if (n.length < 11) out = n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+      else out = n.slice(0, 3) + '-' + n.slice(3, 7) + '-' + n.slice(7, 11);
+    }
+    p.value = out;
+    clearWarn(p);
+    if (p.classList.contains('is-bad') && n.length >= 9) p.classList.remove('is-bad');
+  });
+  // 이메일: 입력을 고치기 시작하면 붉은 경고를 거둠
+  var em = document.querySelector('[data-q][data-type="email"] input');
+  if (em) em.addEventListener('input', function () { clearWarn(em); if (em.classList.contains('is-bad')) em.classList.remove('is-bad'); });
+  // 도면 첨부: 선택 즉시 형식·용량 검증 + 파일명/용량 표시(에러는 빨강)
+  var f = document.querySelector('[data-file]');
+  if (f) {
+    var MAX_FILE = 3 * 1024 * 1024; // 3MB — 서버 업로드 한도와 일치
+    var OK_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'heic', 'webp'];
+    function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+    f.addEventListener('change', function () {
+      var label = f.closest('.tf__file');
+      var name = label && label.querySelector('[data-file-name]');
+      function show(msg, state) { // state: 'ok' | 'bad' | 'empty'
+        if (name) name.textContent = msg;
+        if (label) { label.classList.toggle('has-file', state === 'ok'); label.classList.toggle('is-bad', state === 'bad'); }
+      }
+      var file = f.files && f.files[0];
+      if (!file) { show('선택된 파일 없음', 'empty'); return; }
+      var ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (OK_EXT.indexOf(ext) < 0) {
+        f.value = ''; show('PDF · JPG · PNG · HEIC · WEBP 만 첨부할 수 있어요', 'bad');
+        f.dispatchEvent(new Event('input')); return;
+      }
+      if (file.size > MAX_FILE) {
+        f.value = ''; show('파일이 너무 커요 — 최대 3MB (현재 ' + fmtSize(file.size) + ')', 'bad');
+        f.dispatchEvent(new Event('input')); return;
+      }
+      show(file.name + ' · ' + fmtSize(file.size), 'ok');
+    });
+  }
+  // 개인정보 동의: 동의는 '선택'만, 별도 제출 버튼으로 완료. 거절/미동의 시 붉은 경고.
+  var consentBtn = document.querySelector('[data-consent]');
+  var declineBtn = document.querySelector('[data-decline]');
+  var declMsg = document.querySelector('[data-declined]');
+  var submitBtn = document.querySelector('[data-submit]');
+  var submitHint = document.querySelector('[data-submit-hint]');
+  function setConsent(on) {
+    if (consentBtn) { consentBtn.classList.toggle('is-on', on); consentBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (submitBtn) submitBtn.classList.toggle('is-ready', on);
+    if (submitHint) {
+      submitHint.classList.toggle('is-ready', on);
+      submitHint.textContent = on ? '제출할 준비가 되었어요' : '동의하시면 제출할 수 있어요';
+    }
+    if (on && declMsg) { declMsg.hidden = true; declMsg.classList.remove('is-in'); }
+  }
+  function showDecline() {
+    if (!declMsg) return;
+    declMsg.hidden = false;
+    // 재클릭 시에도 트랜지션이 다시 보이도록 클래스 토글
+    declMsg.classList.remove('is-in');
+    void declMsg.offsetWidth;
+    declMsg.classList.add('is-in');
+  }
+  if (consentBtn) consentBtn.addEventListener('click', function () {
+    setConsent(!consentBtn.classList.contains('is-on'));
+  });
+  if (declineBtn) declineBtn.addEventListener('click', function () {
+    setConsent(false);
+    showDecline();
+  });
+  // 동의 전 제출 시도 → 붉은 경고 (실제 진행 차단은 공유 검증 로직이 담당)
+  if (submitBtn) submitBtn.addEventListener('click', function () {
+    if (!consentBtn || !consentBtn.classList.contains('is-on')) showDecline();
   });
 })();
