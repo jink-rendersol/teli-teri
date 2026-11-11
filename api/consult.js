@@ -14,6 +14,8 @@
 const { notion, hasToken, uploadFile, pick, findProp } = require('./_notion');
 
 // 폼 필드 → (Notion 속성 후보 이름들). title/date/checkbox 는 kind 로 표시.
+const { validateConsult } = require('./_consult-validation');
+
 const FIELDS = [
   { key: 'name',       kind: 'title', names: ['이름', '성함', '신청자', 'Name', '고객명'] },
   { key: 'phone',      names: ['연락처', '전화번호', '휴대폰', '전화', 'Phone', 'Tel'] },
@@ -193,35 +195,39 @@ module.exports = async function handler(req, res) {
     }
 
     const data = await readBody(req);
-    // 봇/빈 제출 최소 방어 — 이름과 연락처 중 하나는 있어야 함
-    if (!data || (!String(data.name || '').trim() && !String(data.phone || '').trim())) {
-      return res.status(400).json({ error: 'missing_fields', message: '필수 정보가 비어 있습니다.' });
+    // 허니팟 응답은 실제 저장 없이 종료한다.
+    if (data && data._hp) return res.status(200).json({ ok: true, skipped: true });
+    const validationError = validateConsult(data);
+    if (validationError) return res.status(400).json({ ok: false, error: 'invalid_input', message: validationError });
+    let attachment = { status: 'none' };
+    let attachmentBuffer;
+    if (data.attachmentData) {
+      const ext = String(data.attachment || '').split('.').pop().toLowerCase();
+      if (!['pdf', 'png', 'jpg', 'jpeg', 'heic', 'webp'].includes(ext) || typeof data.attachmentData !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(data.attachmentData)) {
+        return res.status(400).json({ ok: false, error: 'invalid_attachment', message: '첨부 파일 형식을 확인해 주세요.' });
+      }
+      if (data.attachmentData.length > 4 * 1024 * 1024) return res.status(413).json({ ok: false, error: 'attachment_too_large', message: '첨부 파일은 3MB 이하만 가능합니다.' });
+      attachmentBuffer = Buffer.from(data.attachmentData, 'base64');
+      if (!attachmentBuffer.length || attachmentBuffer.length > 3 * 1024 * 1024) return res.status(400).json({ ok: false, error: 'invalid_attachment', message: '첨부 파일을 다시 선택해 주세요.' });
     }
-    // 허니팟(있다면) — 값이 차 있으면 봇으로 간주하고 조용히 성공 응답
-    if (data._hp) return res.status(200).json({ ok: true, skipped: true });
 
     const schema = await notion('databases/' + dbId);
     const properties = buildProperties(schema, data);
 
-    // 첨부 파일 실제 업로드 — "첨부 도면"이 files 타입이고 파일 바이트(base64)가 오면 Notion 에 올려 첨부.
-    // 업로드가 실패해도 상담 저장 자체는 막지 않는다(첨부만 빠짐).
     const attach = findProp(schema.properties, ['첨부', '도면', '첨부 도면', '파일', 'Attachment', 'File']);
-    if (attach && attach.prop.type === 'files' && data.attachmentData) {
-      try {
-        const fname = (String(data.attachment || '').slice(0, 200)) || 'attachment';
-        const ext = (fname.split('.').pop() || '').toLowerCase();
-        const OK_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'heic', 'webp'];
-        const buf = Buffer.from(String(data.attachmentData), 'base64');
-        if (OK_EXT.indexOf(ext) < 0) {
-          console.error('[consult] 허용되지 않는 첨부 형식(무시)', ext);
-        } else if (buf.length > 3 * 1024 * 1024) {
-          console.error('[consult] 첨부 용량 초과(무시)', buf.length);
-        } else if (buf.length) {
-          const fileId = await uploadFile(buf, fname, data.attachmentType || 'application/octet-stream');
+    if (data.attachment) {
+      attachment = { status: 'failed' };
+      if (attachmentBuffer && attach && attach.prop.type === 'files') {
+        try {
+          const fname = data.attachment.slice(0, 200);
+          const fileId = await uploadFile(attachmentBuffer, fname, data.attachmentType || 'application/octet-stream');
           properties[attach.key] = { files: [{ type: 'file_upload', file_upload: { id: fileId }, name: fname }] };
+          attachment.status = 'uploaded';
+        } catch (e) {
+          console.error('[consult] 첨부 업로드 실패', e && e.message);
         }
-      } catch (e) {
-        console.error('[consult] 첨부 업로드 실패(첨부 없이 저장)', e && e.message);
+      } else if (attach && attach.prop.type === 'rich_text') {
+        attachment.status = 'filename_only';
       }
     }
 
@@ -233,7 +239,7 @@ module.exports = async function handler(req, res) {
     // 알림(설정돼 있으면) — 실패해도 제출 자체는 성공 처리
     await notifyWebhook(data).catch(function (e) { console.error('[consult] 웹훅 실패', e && e.message); });
 
-    return res.status(200).json({ ok: true, id: page.id });
+    return res.status(200).json({ ok: true, id: page.id, attachment: attachment });
   } catch (e) {
     console.error('[consult] 저장 실패', e && (e.code || e.status), e && e.message);
     return res.status(e.status || 500).json({

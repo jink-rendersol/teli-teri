@@ -8,7 +8,7 @@
      · 섹션(Select): 랜딩 / 소개 / 대표 / 과정 / 영상 / 오시는길
      · 종류(Select): 문구 / 문단 / 단계 / 구성요소 / 영상 / 교통 / 링크 / 이미지
      · 내용(Text)  : 값·본문
-     (항목 순서는 노션 표의 행 위치(위→아래)로 정해진다 — 순서 숫자 컬럼 없음)
+     (항목 순서는 기존 API 조회의 역순을 유지)
      · 보조(Text)  : 부가(영상 날짜, 이미지 설명 등)
      · 링크(URL)   : 영상/지도/링크 주소
      · 이미지(Files): 업로드 또는 외부 URL
@@ -16,7 +16,7 @@
    구분자(|)·유형 문법 없이 각 데이터가 별도 컬럼이라 비개발자도 안전하게 편집.
 
    사용:
-     node scripts/seed-about.mjs            # dev+prod 둘 다
+     node scripts/seed-about.mjs            # 개발 환경만 (기본)
      node scripts/seed-about.mjs --only=prod
      node scripts/seed-about.mjs --only=dev
    완료 후 출력된 DB id 를 .env 의 NOTION_ABOUT_DB_ID / _DEV 에 기록 + Vercel 에 설정.
@@ -24,12 +24,11 @@
 'use strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const V = '2022-06-28';
 const DB_TITLE = 'About';
-const OLD_DB_TITLES = ['About 섹션', 'About 콘텐츠', 'About 페이지 콘텐츠', DB_TITLE];
 
 function readEnv(p) {
   try { return Object.fromEntries(fs.readFileSync(p, 'utf8').split(/\n/)
@@ -37,8 +36,8 @@ function readEnv(p) {
     .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()])); }
   catch { return {}; }
 }
-const ENV = readEnv(path.join(ROOT, '.env'));
-const only = (process.argv.find((a) => a.startsWith('--only=')) || '').split('=')[1] || 'both';
+const ENV = { ...readEnv(path.join(ROOT, '.env')), ...process.env };
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').split('=')[1] || 'dev';
 function pageId(u) { const m = String(u || '').match(/([0-9a-f]{32}|[0-9a-f-]{36})/i); return m ? m[1].replace(/-/g, '') : null; }
 
 async function api(token, p, opts = {}) {
@@ -97,7 +96,7 @@ const CONTENT = [
   R('대표', '문단', '문단 1', { no: 1, body: '도면 앞에서 멈추지 않고, 직접 손으로 만들고 고치며 공간을 익혔습니다. 그 원점에는 오래 전 아버지와 함께 낡은 집 한 채를 1년 넘게 되살린 시간이 있습니다 — 썩어 내려앉은 문틀을 잘라 다시 세우고, 새는 물을 막고 바닥을 다시 잡던 경험에서 **공간은 손과 시간으로 되살아난다**는 믿음이 자랐습니다.' }),
   R('대표', '문단', '문단 2', { no: 2, body: '그래서 teli teri는 단순한 설계실이 아니라, 가구와 생활 소품, 인테리어까지 직접 만들고 연구하는 **‘생활 디자인 연구소’**를 지향합니다.' }),
   R('대표', '문구', '이미지 좌측 하단 문구', { body: '대표 · 작업실' }),
-  R('대표', '이미지', '대표 이미지', { img: 'https://i.ytimg.com/vi/yX81PFtdpCg/hqdefault.jpg', aux: '대표 · 작업실 (임시 이미지 — 노션에서 교체하세요)' }),
+  R('대표', '이미지', '대표 이미지', { img: 'https://i.ytimg.com/vi/yX81PFtdpCg/hqdefault.jpg', aux: '강진선 대표의 인테리어 영상 썸네일' }),
   // ── 과정 (process)
   R('과정', '문구', '작은 라벨', { body: '상담부터 입주까지' }),
   R('과정', '문구', '큰 제목', { body: '화려한 마감보다,\n먼저 구조와 동선을 읽습니다.' }),
@@ -157,43 +156,36 @@ const DB_SCHEMA = {
   '공개': { checkbox: {} },
 };
 
-async function archiveOld(token, parentId, includePages) {
-  // 항상: 옛/중복 About DB 아카이브(재실행 시 DB 중복 방지). includePages 면 옛 자식 페이지도 정리.
-  let cursor, n = 0;
-  do {
-    const url = '/blocks/' + parentId + '/children?page_size=100' + (cursor ? '&start_cursor=' + cursor : '');
-    const data = await api(token, url);
-    for (const b of data.results || []) {
-      if (b.type === 'child_page' && includePages) {
-        try { await api(token, '/pages/' + b.id, { method: 'PATCH', body: { archived: true } }); n++; } catch (e) { /* skip */ }
-      } else if (b.type === 'child_database') {
-        const t = (b.child_database && b.child_database.title || '').trim();
-        if (OLD_DB_TITLES.includes(t)) { try { await api(token, '/blocks/' + b.id, { method: 'PATCH', body: { archived: true } }); n++; } catch (e) { /* skip */ } }
-      }
-    }
-    cursor = data.has_more ? data.next_cursor : null;
-  } while (cursor);
-  return n;
-}
-
-async function seed(label, token, parentRaw) {
+// 기존 DB와 편집 내용을 보존한다. 초기 데이터는 비어 있는 DB에만 넣는다.
+export async function seed(label, token, parentRaw, configuredDb) {
   const parent = pageId(parentRaw);
-  if (!token) { console.log(`· ${label}: 토큰 없음 → 건너뜀`); return; }
-  if (!parent) { console.log(`· ${label}: NOTION_ABOUT_PAGE_ID 없음 → 건너뜀`); return; }
-  console.log(`\n▶ ${label} (parent=${parent})`);
-  // 항상 옛/중복 About DB 는 정리(재실행 안전). 옛 멀티페이지는 새 파서 배포·검증 후 --clean 으로만 정리.
-  const clean = process.argv.includes('--clean');
-  const archived = await archiveOld(token, parent, clean);
-  if (archived) console.log(`  ${clean ? '옛 구조' : '옛/중복 DB'} ${archived}개 아카이브`);
-
-  const db = await api(token, '/databases', { method: 'POST', body: {
-    parent: { type: 'page_id', page_id: parent },
-    title: [{ text: { content: DB_TITLE } }],
-    description: [{ text: { content: 'About 페이지 콘텐츠. 행마다 섹션·종류를 고르고 내용을 채우세요. 공개를 끄면 화면에서 숨겨집니다.' } }],
-    properties: DB_SCHEMA,
-  } });
-  console.log(`  DB 생성: ${db.id}`);
-
+  if (!token || !parent) { console.log(`· ${label}: 토큰 또는 부모 페이지 없음 → 건너뜀`); return; }
+  let db;
+  if (configuredDb) {
+    db = await api(token, '/databases/' + configuredDb);
+    if (db.archived || pageId(db.parent && db.parent.page_id) !== parent) {
+      throw new Error('설정된 About DB의 상태 또는 부모 페이지를 확인하세요.');
+    }
+  } else {
+    const matches = [];
+    let cursor;
+    do {
+      const data = await api(token, '/blocks/' + parent + '/children?page_size=100' + (cursor ? '&start_cursor=' + encodeURIComponent(cursor) : ''));
+      matches.push(...(data.results || []).filter(b => b.type === 'child_database' && b.child_database.title === DB_TITLE));
+      cursor = data.has_more ? data.next_cursor : null;
+    } while (cursor);
+    if (matches.length > 1) throw new Error('About DB가 여러 개입니다. NOTION_ABOUT_DB_ID를 지정하세요.');
+    if (matches.length) db = await api(token, '/databases/' + matches[0].id);
+    else db = await api(token, '/databases', { method: 'POST', body: {
+      parent: { type: 'page_id', page_id: parent },
+      title: [{ text: { content: DB_TITLE } }], properties: DB_SCHEMA,
+    } });
+  }
+  const existing = await api(token, '/databases/' + db.id + '/query', { method: 'POST', body: { page_size: 1 } });
+  if ((existing.results || []).length) {
+    console.log(`· ${label}: 기존 콘텐츠 보존 — 시딩 생략 (DB: ${db.id})`);
+    return db.id;
+  }
   let ok = 0;
   for (const r of CONTENT) {
     await api(token, '/pages', { method: 'POST', body: { parent: { database_id: db.id }, properties: rowProps(r) } });
@@ -201,10 +193,17 @@ async function seed(label, token, parentRaw) {
   }
   console.log(`  행 ${ok}개 시딩 완료`);
   console.log(`  → NOTION_ABOUT_DB_ID${label === 'dev' ? '_DEV' : ''} = ${db.id.replace(/-/g, '')}`);
+  return db.id;
 }
 
-(async () => {
-  if (only === 'both' || only === 'prod') await seed('prod', ENV.NOTION_TOKEN, ENV.NOTION_ABOUT_PAGE_ID);
-  if (only === 'both' || only === 'dev') await seed('dev', ENV.NOTION_TOKEN_DEV, ENV.NOTION_ABOUT_PAGE_ID_DEV);
+export async function main() {
+  if (!['dev', 'prod', 'both'].includes(only) || process.argv.includes('--clean')) {
+    throw new Error('--only=dev|prod|both를 사용하세요. --clean은 지원하지 않습니다.');
+  }
+  if (only === 'both' || only === 'prod') await seed('prod', ENV.NOTION_TOKEN, ENV.NOTION_ABOUT_PAGE_ID, ENV.NOTION_ABOUT_DB_ID);
+  if (only === 'both' || only === 'dev') await seed('dev', ENV.NOTION_TOKEN_DEV, ENV.NOTION_ABOUT_PAGE_ID_DEV, ENV.NOTION_ABOUT_DB_ID_DEV);
   console.log('\n완료. 출력된 DB id 를 .env(NOTION_ABOUT_DB_ID / _DEV) + Vercel 에 설정하세요.');
-})().catch((e) => { console.error('✗', e.message); process.exit(1); });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((e) => { console.error('✗', e.message); process.exit(1); });
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   teli teri — 원클릭 온보딩 스크립트
+   teli teri — 갤러리·상담·홈 문구 초기 설정
    다른 사람의 Notion + Vercel 로 이 사이트를 옮길 때 사용.
 
    하는 일 (멱등 — 여러 번 돌려도 안전):
@@ -105,7 +105,7 @@ const CONSULT_SCHEMA = {
   '예산': SELECT(['3천만 원 이하', '3 – 7천만 원', '7천 – 1.5억 원', '1.5억 원 이상', '아직 미정']),
   '착공 희망일': { date: {} },
   '통화 가능 시간': SELECT(['오전 (9 – 12시)', '점심 (12 – 14시)', '오후 (14 – 18시)', '저녁 (18시 이후)', '아무 때나 괜찮아요']),
-  '첨부 도면': { rich_text: {} },
+  '첨부 도면': { files: {} },
   '개인정보 동의': { checkbox: {} },
   '상태': SELECT(['신규 접수', '연락 완료', '상담 진행', '계약', '보류']),
   '메모': { rich_text: {} },
@@ -211,6 +211,7 @@ async function rowCount(dbId) { const d = await notion('databases/' + dbId + '/q
   // 3) .env 작성 (기존 값 보존하며 병합)
   const merged = { ...readEnvFile(ENV_OUT), ...fileEnv,
     NOTION_TOKEN: TOKEN, NOTION_URL: PARENT_URL,
+    NOTION_ABOUT_PAGE_ID: fileEnv.NOTION_ABOUT_PAGE_ID || PARENT,
     NOTION_GALLERY_DB_ID: galleryDb, NOTION_CONSULT_DB_ID: consultDb, NOTION_CONTENT_DB_ID: contentDb,
   };
   if (WEBHOOK) merged.CONSULT_WEBHOOK_URL = WEBHOOK;

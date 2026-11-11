@@ -212,13 +212,7 @@ async function getContent() {
 
 /* ---------- About 섹션 ---------- */
 
-/* ---- About: 섹션별 "페이지" + 데이터 종류별 미니 DB ----
-   부모 페이지(NOTION_ABOUT_PAGE_ID) 아래 자식 페이지 하나 = 섹션 하나.
-   각 섹션 페이지: 설명(콜아웃 무시) + "유형: <타입>" 문단 + 데이터 종류별 미니 DB 여러 개 + 이미지.
-     · '문구' DB = 키/값(홈 문구와 동일 스키마) — 단일 문구(라벨/제목/서명 등)
-     · '단계'/'구성요소'/'영상'/'교통'/'링크'/'문단' DB = 종류별 컬럼(제목·설명·URL…)
-   구분자(|)를 값에 넣지 않고 각 데이터를 별도 컬럼으로 관리한다.
-   섹션 순서 = 페이지 순서. 항목 순서 = 각 DB 의 '순서' 컬럼(있으면) 오름차순. */
+// About 단일 DB의 섹션·종류를 렌더링 모델로 변환한다.
 
 /**
  * @typedef {Object.<string,string>} TableRow      한 DB 행: 컬럼명 → 값(문자열)
@@ -275,10 +269,13 @@ function readPropMarked(prop) {
  * @returns {string}
  */
 function col(row, names) {
-  const keys = Object.keys(row);
-  for (const n of names) {
-    const nn = norm(n);
-    for (const k of keys) if (norm(k) === nn && row[k] !== '' && row[k] != null) return row[k];
+  // 렌더러가 쓰는 역할을 About DB의 실제 컬럼으로 해석한다.
+  const source = { '키': '제목', '이름': '제목', '수단': '제목', '라벨': '제목',
+    '값': '내용', '설명': '내용', '본문': '내용', '문단': '내용',
+    '날짜': '보조', '부제': '보조', 'url': '링크', '주소': '링크' };
+  for (const name of names) {
+    const value = row[source[name] || name];
+    if (value != null && value !== '') return value;
   }
   return '';
 }
@@ -392,33 +389,19 @@ function aboutImageSrc(page) {
   return '/api/aimg?p=' + String(page.id || '').replace(/-/g, '') + '&v=' + (ver || '0');
 }
 
-/** 한 행의 마킹 값들을 buildSectionModel 이 읽는 제네릭 컬럼명으로 매핑
- * (제목→키/이름/수단/라벨, 내용→값/설명/본문, 보조→날짜/부제, 링크→url/주소).
- * @param {any} marked @returns {TableRow} */
-function aboutPseudoRow(marked) {
-  const title = marked['제목'] || '', body = marked['내용'] || '', aux = marked['보조'] || '', link = marked['링크'] || '';
-  return {
-    '키': title, '제목': title, '이름': title, '수단': title, '라벨': title,
-    '값': body, '내용': body, '설명': body, '본문': body,
-    '날짜': aux, '부제': aux, 'url': link, '링크': link, '주소': link,
-  };
-}
-
 /**
  * About → { sections }. 단일 DB(NOTION_ABOUT_DB_ID) 1쿼리로 모든 콘텐츠를 읽어
  * 섹션·종류로 그룹핑 후 buildSectionModel 로 렌더 모델을 만든다. 미설정이면 null.
  *
  * 노션 편집(문구·행·이미지 URL/파일)이 (엣지캐시 ~5분 내) 자동 반영된다. 섹션 순서는
- * 페이지 디자인상 고정(ABOUT_ORDER), 섹션 내 항목 순서는 노션 표의 행 위치(위→아래)로
- * 고정 — 순서 숫자 컬럼이 없어 관리 실수 여지가 없다. '공개' 체크 해제로 개별 행 숨김.
+ * 페이지 디자인상 고정(ABOUT_ORDER), 섹션 내 항목은 기존 API 조회의 역순을 유지한다. '공개' 체크 해제로 개별 행 숨김.
  * @returns {Promise<{ sections: AboutSection[] } | null>}
  */
 async function getAboutSections() {
   const dbId = aboutDbId();
   if (!hasToken() || !dbId) return null;
   const pages = await queryAllRows(dbId); // 단일 DB 1쿼리 (≤100행이면 1콜)
-  // 노션 기본 조회는 삽입 역순 → 뒤집으면 표의 위→아래(=행 위치) 순서. 항목 순서는 이 위치로 고정.
-  // (내용 편집은 위치 불변, 새 행은 맨 아래에 추가 → 안정적. 재배치는 노션에서 행을 옮겨 재시딩.)
+  // 기존 콘텐츠 표시 순서를 유지한다. Notion 뷰의 드래그 순서를 API 정렬로 간주하지 않는다.
   pages.reverse();
 
   /** @type {any} */
@@ -435,7 +418,7 @@ async function getAboutSections() {
     const b = bySec[type] || (bySec[type] = { kinds: {}, images: [] });
     if (kind === '이미지') {
       const src = aboutImageSrc(pg);
-      if (src) b.images.push({ src: src, caption: marked['보조'] || marked['제목'] || '' });
+      if (src) b.images.push({ src: src, caption: /임시 이미지/.test(marked['보조'] || '') ? '인테리어 영상 썸네일' : (marked['보조'] || marked['제목'] || '') });
     } else if (kind) {
       (b.kinds[kind] || (b.kinds[kind] = [])).push(marked);
     }
@@ -446,7 +429,7 @@ async function getAboutSections() {
     const b = bySec[type];
     if (!b) return;
     const dbs = Object.keys(b.kinds).map(function (kind) {
-      return { title: kind, rows: b.kinds[kind].map(aboutPseudoRow) };
+      return { title: kind, rows: b.kinds[kind] };
     });
     const model = buildSectionModel(type, dbs, b.images);
     if (model) { model.order = i; sections.push(model); }
