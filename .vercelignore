@@ -19,8 +19,10 @@ proposal.html
 node_modules
 tests
 scripts
+docs
 AUDIT.md
 README.md
+design.md
 
 # 시스템 파일
 .DS_Store
