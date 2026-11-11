@@ -19,12 +19,12 @@
 <meta property="og:title" content="텔리테리 갤러리 | 인테리어 시공 사례" />
 <meta property="og:description" content="텔리테리(teli teri)가 완성한 주거·카페·오피스·리테일 인테리어 프로젝트를 둘러보세요." />
 <meta property="og:url" content="https://teli-teri.vercel.app/gallery.html" />
-<meta property="og:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+<meta property="og:image" content="https://teli-teri.vercel.app/assets/images/photo-05.jpg" />
 <meta property="og:image:alt" content="텔리테리 인테리어 시공 사례" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="텔리테리 갤러리 | 인테리어 시공 사례" />
 <meta name="twitter:description" content="텔리테리(teli teri)가 완성한 인테리어 프로젝트 갤러리." />
-<meta name="twitter:image" content="https://teli-teri.vercel.app/photo-05.jpg" />
+<meta name="twitter:image" content="https://teli-teri.vercel.app/assets/images/photo-05.jpg" />
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
@@ -52,7 +52,7 @@
       "name": "텔리테리 teli teri — 인테리어 디자인 스튜디오",
       "alternateName": ["teli teri", "텔리테리", "텔리", "테리", "텔리테리 인테리어"],
       "url": "https://teli-teri.vercel.app/",
-      "image": "https://teli-teri.vercel.app/photo-05.jpg",
+      "image": "https://teli-teri.vercel.app/assets/images/photo-05.jpg",
       "email": "biz@rendersol.com",
       "priceRange": "₩₩₩",
       "address": { "@type": "PostalAddress", "streetAddress": "송파대로 222", "addressLocality": "송파구", "addressRegion": "서울특별시", "addressCountry": "KR" },
@@ -357,15 +357,15 @@ body {
   var POOL = [
     U('1600210492486-724fe5c67fb0'), U('1616594039964-ae9021a400a0'), U('1618219908412-a29a1bb7b86e'), U('1484154218962-a197022b5858'),
     U('1600607687939-ce8a6c25118c'), U('1615874959474-d609969a20ed'), U('1615529182904-14819c35db37'), U('1581858726788-75bc0f6a952d'),
-    U('1600121848594-d8644e57abab'), U('1617104678098-de229db51175'), U('1593696140826-c58b021acf8b'), 'photo-01.jpg',
-    U('1583847268964-b28dc8f51f92'), U('1586105251261-72a756497a11'), U('1560185007-cde436f6a4d0'), 'photo-02.jpg',
-    U('1502672260266-1c1ef2d93688'), U('1505693416388-ac5ce068fe85'), U('1586208958839-06c17cacdf08'), 'photo-03.jpg',
-    U('1616486338812-3dadae4b4ace'), U('1616046229478-9901c5536a45'), 'photo-04.jpg',
-    U('1631679706909-1844bbd07221'), U('1513161455079-7dc1de15ef3e'), 'photo-05.jpg',
+    U('1600121848594-d8644e57abab'), U('1617104678098-de229db51175'), U('1593696140826-c58b021acf8b'), 'assets/images/photo-01.jpg',
+    U('1583847268964-b28dc8f51f92'), U('1586105251261-72a756497a11'), U('1560185007-cde436f6a4d0'), 'assets/images/photo-02.jpg',
+    U('1502672260266-1c1ef2d93688'), U('1505693416388-ac5ce068fe85'), U('1586208958839-06c17cacdf08'), 'assets/images/photo-03.jpg',
+    U('1616486338812-3dadae4b4ace'), U('1616046229478-9901c5536a45'), 'assets/images/photo-04.jpg',
+    U('1631679706909-1844bbd07221'), U('1513161455079-7dc1de15ef3e'), 'assets/images/photo-05.jpg',
     U('1616137466211-f939a420be84'), U('1522708323590-d24dbb6b0267'), U('1618221195710-dd6b41faaea6'), U('1560448204-e02f11c3d0e2'),
     U('1598928506311-c55ded91a20c'), U('1600566753086-00f18fb6b3ea'), U('1538688525198-9b88f6f53126')
   ];
-  var FB = ['photo-01.jpg','photo-02.jpg','photo-03.jpg','photo-04.jpg','photo-05.jpg'];
+  var FB = ['assets/images/photo-01.jpg','assets/images/photo-02.jpg','assets/images/photo-03.jpg','assets/images/photo-04.jpg','assets/images/photo-05.jpg'];
   // Vercel 이미지 최적화 — 원본(노션 S3 등)을 리사이즈·WebP·엣지캐시로 서빙.
   // 노션에서 이미지를 바꾸면 원본 URL 이 바뀌므로 자동으로 새 이미지가 최적화되어 뜬다.
   function opt(url, w) {
@@ -735,7 +735,7 @@ body {
   zoomEl.addEventListener('click', function () {
     var csh = PROJECTS[curP].shots[curS];
     // 확대뷰는 무대(1600)보다 큰 2048 최적화본 → 더 선명. 실패 시 원본 → 폴백사진.
-    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.src) || imgEl.src; lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'photo-05.jpg'; }; };
+    lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.src) || imgEl.src; lbImg.onerror = function(){ lbImg.onerror=null; lbImg.src = (csh && csh.fb) || 'assets/images/photo-05.jpg'; }; };
     lbImg.src = (csh && csh.src) ? opt(csh.src, 2048) : imgEl.src;
     lbImg.alt = imgEl.alt;
     lb.classList.add('is-open'); document.body.style.overflow='hidden';

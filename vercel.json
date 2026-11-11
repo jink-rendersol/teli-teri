@@ -1,30 +1,78 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "images": {
-    "sizes": [384, 640, 828, 1200, 1600, 2048],
-    "remotePatterns": [
-      { "protocol": "https", "hostname": "**.amazonaws.com" },
-      { "protocol": "https", "hostname": "i.ytimg.com" },
-      { "protocol": "https", "hostname": "teli-teri.vercel.app" }
+    "sizes": [
+      384,
+      640,
+      828,
+      1200,
+      1600,
+      2048
     ],
-    "formats": ["image/webp"],
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "**.amazonaws.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "i.ytimg.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "teli-teri.vercel.app"
+      }
+    ],
+    "formats": [
+      "image/webp"
+    ],
     "minimumCacheTTL": 31536000
   },
   "functions": {
-    "api/page-home.js": { "includeFiles": "index.html" },
-    "api/page-about.js": { "includeFiles": "about.html" },
-    "api/page-gallery.js": { "includeFiles": "gallery.html" }
+    "api/page-home.js": {
+      "includeFiles": "index.html"
+    },
+    "api/page-about.js": {
+      "includeFiles": "about.html"
+    },
+    "api/page-gallery.js": {
+      "includeFiles": "gallery.html"
+    }
   },
   "routes": [
     {
       "src": "/gallery/(.*)",
-      "headers": { "Cache-Control": "public, max-age=1800, stale-while-revalidate=3600" },
+      "headers": {
+        "Cache-Control": "public, max-age=1800, stale-while-revalidate=3600"
+      },
       "continue": true
     },
-    { "src": "/", "dest": "/api/page-home" },
-    { "src": "/index\\.html", "dest": "/api/page-home" },
-    { "src": "/about\\.html", "dest": "/api/page-about" },
-    { "src": "/gallery\\.html", "dest": "/api/page-gallery" },
-    { "handle": "filesystem" }
+    {
+      "src": "/",
+      "dest": "/api/page-home"
+    },
+    {
+      "src": "/index\\.html",
+      "dest": "/api/page-home"
+    },
+    {
+      "src": "/about\\.html",
+      "dest": "/api/page-about"
+    },
+    {
+      "src": "/gallery\\.html",
+      "dest": "/api/page-gallery"
+    },
+    {
+      "src": "/(photo-0[1-5]\\.jpg|about-map\\.jpg|about-studio\\.jpg)",
+      "dest": "/assets/images/$1"
+    },
+    {
+      "src": "/gallery/(p0[3-9]-[1-4]\\.jpg)",
+      "dest": "/assets/images/gallery/$1"
+    },
+    {
+      "handle": "filesystem"
+    }
   ]
 }

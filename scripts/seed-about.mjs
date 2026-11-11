@@ -84,7 +84,7 @@ const CONTENT = [
   R('랜딩', '문구', '좌측 하단 문구 1', { body: 'Rendersol Inc.' }),
   R('랜딩', '문구', '좌측 하단 문구 2', { body: '강진선' }),
   R('랜딩', '문구', '우측 하단 안내', { body: 'Scroll' }),
-  R('랜딩', '이미지', '커버 이미지', { img: 'https://teli-teri.vercel.app/about-studio.jpg', aux: '텔리테리(teli teri) 디자인 상담 — 도면과 자재를 앞에 두고 함께 검토하는 모습' }),
+  R('랜딩', '이미지', '커버 이미지', { img: 'https://teli-teri.vercel.app/assets/images/about-studio.jpg', aux: '텔리테리(teli teri) 디자인 상담 — 도면과 자재를 앞에 두고 함께 검토하는 모습' }),
   // ── 소개 (lede)
   R('소개', '문구', '작은 라벨', { body: 'teli teri 소개' }),
   R('소개', '문구', '큰 제목', { body: '공간을 이해하는\n인테리어를 만듭니다.' }),
@@ -128,7 +128,7 @@ const CONTENT = [
   R('오시는길', '교통', '자가용', { no: 3, body: '차량으로 오실 때는 건물 뒤편 외부 주차장을 이용하실 수 있습니다.' }),
   R('오시는길', '링크', '카카오맵에서 보기', { no: 1, link: 'https://kko.to/gIyx1omcpV' }),
   R('오시는길', '링크', '네이버 지도에서 보기', { no: 2, link: 'https://naver.me/FJOsMZCs' }),
-  R('오시는길', '이미지', '약도', { img: 'https://teli-teri.vercel.app/about-map.jpg', aux: '텔리테리 스튜디오 약도 — 가락시장역과 문정역 사이, 송파대로 222' }),
+  R('오시는길', '이미지', '약도', { img: 'https://teli-teri.vercel.app/assets/images/about-map.jpg', aux: '텔리테리 스튜디오 약도 — 가락시장역과 문정역 사이, 송파대로 222' }),
 ];
 
 function rowProps(r) {

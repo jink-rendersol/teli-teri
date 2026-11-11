@@ -116,23 +116,23 @@ const CONTENT_SCHEMA = { '키': { title: {} }, '값': { rich_text: {} }, '설명
 const img = (file, cap) => ({ object: 'block', type: 'image', image: { type: 'external', external: { url: BASE_URL + '/' + file }, caption: rt(cap) } });
 const GALLERY_SEED = [
   { title: '한남 레지던스', cat: '주거', meta: '단독주택 · 198㎡ · 2024', loc: '서울 용산구 한남동', order: 1, shots: [
-    ['photo-01.jpg', 'Living — 오후의 빛이 오래 머무는 자리.'], ['photo-04.jpg', 'Kitchen — 담백한 선들이 손길을 기다린다.'], ['photo-05.jpg', 'Lounge — 비움으로 넓어진 집.'] ] },
+    ['assets/images/photo-01.jpg', 'Living — 오후의 빛이 오래 머무는 자리.'], ['assets/images/photo-04.jpg', 'Kitchen — 담백한 선들이 손길을 기다린다.'], ['assets/images/photo-05.jpg', 'Lounge — 비움으로 넓어진 집.'] ] },
   { title: '성수 아틀리에 카페', cat: '카페 다이닝', meta: '카페 · 132㎡ · 2023', loc: '서울 성동구 성수동', order: 2, shots: [
-    ['photo-03.jpg', 'Counter — 마감을 덜어, 재료가 말하게 두었다.'], ['photo-02.jpg', 'Seating — 머무는 시간이 길어지는 자리.'] ] },
+    ['assets/images/photo-03.jpg', 'Counter — 마감을 덜어, 재료가 말하게 두었다.'], ['assets/images/photo-02.jpg', 'Seating — 머무는 시간이 길어지는 자리.'] ] },
   { title: '청담 펜트하우스', cat: '주거', meta: '펜트하우스 · 214㎡ · 2025', loc: '서울 강남구 청담동', order: 3, shots: [
-    ['gallery/p03-1.jpg', 'Living — 도시의 소음이 멎고, 빛만 남는 거실.'], ['gallery/p03-2.jpg', 'Kitchen — 군더더기 없는 선이 하루를 정돈한다.'], ['gallery/p03-3.jpg', 'View — 창이 도시를 한 폭의 그림으로 들인다.'], ['gallery/p03-4.jpg', 'Bath — 물소리마저 가라앉는 고요.'] ] },
+    ['assets/images/gallery/p03-1.jpg', 'Living — 도시의 소음이 멎고, 빛만 남는 거실.'], ['assets/images/gallery/p03-2.jpg', 'Kitchen — 군더더기 없는 선이 하루를 정돈한다.'], ['assets/images/gallery/p03-3.jpg', 'View — 창이 도시를 한 폭의 그림으로 들인다.'], ['assets/images/gallery/p03-4.jpg', 'Bath — 물소리마저 가라앉는 고요.'] ] },
   { title: '서래마을 듀플렉스', cat: '주거', meta: '복층 · 168㎡ · 2024', loc: '서울 서초구 반포동', order: 4, shots: [
-    ['gallery/p04-1.jpg', 'Stair — 두 층을 잇는 빛의 동선.'], ['gallery/p04-2.jpg', 'Living — 모이고 흩어지는 너른 면.'], ['gallery/p04-3.jpg', 'Study — 생각이 머무는 단정한 구석.'], ['gallery/p04-4.jpg', 'Bedroom — 하루의 끝이 가만히 내려앉는다.'] ] },
+    ['assets/images/gallery/p04-1.jpg', 'Stair — 두 층을 잇는 빛의 동선.'], ['assets/images/gallery/p04-2.jpg', 'Living — 모이고 흩어지는 너른 면.'], ['assets/images/gallery/p04-3.jpg', 'Study — 생각이 머무는 단정한 구석.'], ['assets/images/gallery/p04-4.jpg', 'Bedroom — 하루의 끝이 가만히 내려앉는다.'] ] },
   { title: '한남 갤러리 카페', cat: '카페 다이닝', meta: '카페 · 119㎡ · 2024', loc: '서울 용산구 한남동', order: 5, shots: [
-    ['gallery/p05-1.jpg', 'Counter — 한 잔이 건네지는 짧은 거리.'], ['gallery/p05-2.jpg', 'Hall — 작품과 커피가 나란히 머문다.'], ['gallery/p05-3.jpg', 'Window — 거리의 빛이 천천히 스며든다.'], ['gallery/p05-4.jpg', 'Nook — 혼자가 편안해지는 모퉁이.'] ] },
+    ['assets/images/gallery/p05-1.jpg', 'Counter — 한 잔이 건네지는 짧은 거리.'], ['assets/images/gallery/p05-2.jpg', 'Hall — 작품과 커피가 나란히 머문다.'], ['assets/images/gallery/p05-3.jpg', 'Window — 거리의 빛이 천천히 스며든다.'], ['assets/images/gallery/p05-4.jpg', 'Nook — 혼자가 편안해지는 모퉁이.'] ] },
   { title: '가회동 한옥 스테이', cat: '스테이', meta: '한옥 · 82㎡ · 2023', loc: '서울 종로구 가회동', order: 6, shots: [
-    ['gallery/p06-1.jpg', 'Maru — 마루에 앉아 계절을 듣는다.'], ['gallery/p06-2.jpg', 'Room — 창호지 너머로 빛이 부드러워진다.'], ['gallery/p06-3.jpg', 'Yard — 마당이 하늘을 들여놓는다.'], ['gallery/p06-4.jpg', 'Corridor — 처마를 따라 걷는 느린 길.'] ] },
+    ['assets/images/gallery/p06-1.jpg', 'Maru — 마루에 앉아 계절을 듣는다.'], ['assets/images/gallery/p06-2.jpg', 'Room — 창호지 너머로 빛이 부드러워진다.'], ['assets/images/gallery/p06-3.jpg', 'Yard — 마당이 하늘을 들여놓는다.'], ['assets/images/gallery/p06-4.jpg', 'Corridor — 처마를 따라 걷는 느린 길.'] ] },
   { title: '도산 플래그십', cat: '리테일', meta: '쇼룸 · 176㎡ · 2025', loc: '서울 강남구 신사동', order: 7, shots: [
-    ['gallery/p07-1.jpg', 'Display — 제품이 주인공이 되는 무대.'], ['gallery/p07-2.jpg', 'Entry — 들어서는 순간의 첫인상.'], ['gallery/p07-3.jpg', 'Aisle — 시선이 머무는 동선의 리듬.'], ['gallery/p07-4.jpg', 'Detail — 마감 하나까지 브랜드가 된다.'] ] },
+    ['assets/images/gallery/p07-1.jpg', 'Display — 제품이 주인공이 되는 무대.'], ['assets/images/gallery/p07-2.jpg', 'Entry — 들어서는 순간의 첫인상.'], ['assets/images/gallery/p07-3.jpg', 'Aisle — 시선이 머무는 동선의 리듬.'], ['assets/images/gallery/p07-4.jpg', 'Detail — 마감 하나까지 브랜드가 된다.'] ] },
   { title: '판교 크리에이티브 오피스', cat: '오피스', meta: '오피스 · 430㎡ · 2025', loc: '경기 성남시 분당구 판교', order: 8, shots: [
-    ['gallery/p08-1.jpg', 'Lobby — 일이 시작되는 환한 첫 장면.'], ['gallery/p08-2.jpg', 'Work — 집중이 머무는 단정한 면.'], ['gallery/p08-3.jpg', 'Lounge — 숨을 고르는 열린 여백.'], ['gallery/p08-4.jpg', 'Meeting — 생각이 모이는 둥근 시간.'] ] },
+    ['assets/images/gallery/p08-1.jpg', 'Lobby — 일이 시작되는 환한 첫 장면.'], ['assets/images/gallery/p08-2.jpg', 'Work — 집중이 머무는 단정한 면.'], ['assets/images/gallery/p08-3.jpg', 'Lounge — 숨을 고르는 열린 여백.'], ['assets/images/gallery/p08-4.jpg', 'Meeting — 생각이 모이는 둥근 시간.'] ] },
   { title: '망원 다이닝 바', cat: '카페 다이닝', meta: '다이닝 · 72㎡ · 2024', loc: '서울 마포구 망원동', order: 9, shots: [
-    ['gallery/p09-1.jpg', 'Bar — 어둠이 맛을 감싸 안는 밤.'], ['gallery/p09-2.jpg', 'Hall — 낮은 조도가 걸음을 늦춘다.'], ['gallery/p09-3.jpg', 'Seat — 대화가 깊어지는 자리.'], ['gallery/p09-4.jpg', 'Light — 불빛 아래, 손끝의 리듬.'] ] },
+    ['assets/images/gallery/p09-1.jpg', 'Bar — 어둠이 맛을 감싸 안는 밤.'], ['assets/images/gallery/p09-2.jpg', 'Hall — 낮은 조도가 걸음을 늦춘다.'], ['assets/images/gallery/p09-3.jpg', 'Seat — 대화가 깊어지는 자리.'], ['assets/images/gallery/p09-4.jpg', 'Light — 불빛 아래, 손끝의 리듬.'] ] },
 ];
 const CONTENT_SEED = [
   ['statement.eyebrow', 'Intelligence of Interior Design', '홈 STATEMENT 윗 라벨(영문)'],
