@@ -29,6 +29,11 @@ design.md
 tsconfig.json
 api/globals.d.ts
 
-# 로컬 에이전트 도구
-.agents
-skills-lock.json
+# Git 메타데이터·로컬 도구 설정·캐시
+/.git/
+/.vercel/
+/.codex/
+/.claude/
+/.agents/
+/.impeccable/
+/skills-lock.json
