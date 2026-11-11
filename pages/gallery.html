@@ -104,11 +104,15 @@
       <div class="vw-stage" data-vw-stage>
         <div class="vw-stage__shadow"></div>
         <button class="vw-arrow vw-arrow--prev" data-vw-prev aria-label="이전 사진"><span>‹</span></button>
-        <div class="vw-stage__img" data-vw-zoom>
+        <button type="button" class="vw-stage__img" data-vw-zoom aria-label="사진 확대 보기" aria-haspopup="dialog" disabled>
           <img alt="" data-vw-img />
-        </div>
+        </button>
         <button class="vw-arrow vw-arrow--next" data-vw-next aria-label="다음 사진"><span>›</span></button>
         <span class="vw-stage__count"><span data-vw-shot>01</span> <span class="of">/ 04</span></span>
+        <div class="vw-stage__status" data-vw-status role="status" aria-live="polite" hidden>
+          <p data-vw-message></p>
+          <button type="button" data-vw-retry hidden>다시 불러오기</button>
+        </div>
       </div>
 
       <!-- 모바일 스와이프 카루셀 도트 (데스크톱·태블릿 숨김) -->
@@ -124,13 +128,16 @@
       </div>
 
       <div class="vw-strip" data-vw-strip></div>
-      <div class="vw-hint" data-vw-hint>← 밀어서 넘기기 →</div>
+      <div class="vw-hint" data-vw-hint>좌우로 밀어 이 프로젝트의 사진을 둘러보세요</div>
     </div>
   </section>
 </main>
 
 <!-- 라이트박스 -->
-<div class="vw-lb" data-vw-lb><button class="vw-lb__x" aria-label="닫기">✕</button><img alt="" /></div>
+<dialog class="vw-lb" data-vw-lb aria-label="사진 확대 보기">
+  <button type="button" class="vw-lb__x" aria-label="확대 보기 닫기"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
+  <img alt="" />
+</dialog>
 
 <!-- server:data -->
 <script src="/assets/js/utils.js"></script>

@@ -26,7 +26,7 @@
 
     function goTo(i) {
       i = Math.max(0, Math.min(panels.length - 1, i));
-      deck.scrollTo({ top: panels[i].offsetTop, behavior: 'smooth' });
+      deck.scrollTo({ top: panels[i].offsetTop, behavior: window.TTMotion.scrollBehavior() });
     }
 
     if ('IntersectionObserver' in window) {
@@ -34,7 +34,7 @@
         entries.forEach(function (e) {
           if (e.isIntersecting) {
             cur = panels.indexOf(e.target);
-            dots.forEach(function (d, n) { d.classList.toggle('is-on', n === cur); });
+            dots.forEach(function (d, n) { d.classList.toggle('is-on', n === cur); if (n === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
             deck.classList.toggle('is-scrolled', cur > 0);
             var navEl = document.getElementById('nav');
             if (navEl) navEl.classList.toggle('nav--over', cur === 0);
@@ -79,6 +79,7 @@
       track.style.transition = '';
       track.style.transform = 'translateX(' + (-i * 100) + '%)';
       if (curEl) curEl.textContent = pad(i + 1);
+      slides.forEach(function (slide, index) { slide.inert = index !== i; slide.setAttribute('aria-hidden', index === i ? 'false' : 'true'); });
       if (prev) prev.toggleAttribute('disabled', i <= 0);
       if (next) next.toggleAttribute('disabled', i >= slides.length - 1);
     }
@@ -86,28 +87,41 @@
     if (prev) prev.addEventListener('click', function () { go(i - 1); });
     if (next) next.addEventListener('click', function () { go(i + 1); });
 
-    /* 자동 넘김 — 3초마다 다음 작품으로(끝에서 처음으로 순환).
-       화면에 보일 때만 돌고, 호버·터치 중에는 멈춘다. 어떤 조작이든 타이머를 리셋. */
-    var AUTO = 3000, timer = null, visible = false, paused = false;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    // Browsing is manual by default. Automatic movement is an explicit, reversible choice.
+    var play = panel.querySelector('[data-works-play]');
+    var timer = null, visible = false, autoEnabled = false, hovered = false, touching = false;
+    function stopTimer() { clearTimeout(timer); timer = null; }
+    function syncPlay() {
+      if (!play) return;
+      play.textContent = autoEnabled ? '일시 정지' : '자동 넘김';
+      play.setAttribute('aria-pressed', autoEnabled ? 'true' : 'false');
+      play.setAttribute('aria-label', autoEnabled ? '대표작 자동 넘김 일시 정지' : '대표작 자동 넘김 시작');
+    }
     function schedule() {
       stopTimer();
-      if (reduce || !visible || paused || slides.length < 2) return;
-      timer = setTimeout(function () { go(i + 1 >= slides.length ? 0 : i + 1); }, AUTO);
+      if (!autoEnabled || window.TTMotion.reduced() || document.hidden || !visible || hovered || touching || vp.contains(document.activeElement) || slides.length < 2) return;
+      timer = setTimeout(function () {
+        if (i < slides.length - 1) go(i + 1);
+        else { autoEnabled = false; syncPlay(); }
+      }, 6000);
     }
+    if (play) play.addEventListener('click', function () {
+      autoEnabled = !autoEnabled; syncPlay();
+      if (autoEnabled && i === slides.length - 1) go(0); else schedule();
+    });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (ents) {
-        ents.forEach(function (en) {
-          visible = en.isIntersecting && en.intersectionRatio >= 0.5;
-          visible ? schedule() : stopTimer();
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+          schedule();
         });
       }, { threshold: [0, 0.5, 1] }).observe(panel);
-    } else { visible = true; schedule(); }
-    vp.addEventListener('mouseenter', function () { paused = true; stopTimer(); });
-    vp.addEventListener('mouseleave', function () { paused = false; schedule(); });
-    vp.addEventListener('focusin', function () { paused = true; stopTimer(); });
-    vp.addEventListener('focusout', function () { paused = false; schedule(); });
+    } else { visible = true; }
+    vp.addEventListener('mouseenter', function () { hovered = true; schedule(); });
+    vp.addEventListener('mouseleave', function () { hovered = false; schedule(); });
+    vp.addEventListener('focusin', schedule);
+    vp.addEventListener('focusout', function () { requestAnimationFrame(schedule); });
+    syncPlay();
 
     // ←/→ 키 — 이 패널이 화면 중앙에 있을 때만 (덱의 ↑/↓ 와 역할 분리)
     function inView() {
@@ -125,25 +139,30 @@
 
     // 터치 스와이프 — 가로만 잡고 세로는 통과
     var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, dragging = false;
+    function cancelTouch() { dragging = false; touching = false; axis = null; paint(); schedule(); }
     vp.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1) { cancelTouch(); return; }
+      touching = true;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
       dx = dy = 0; axis = null; dragging = true;
       stopTimer();
     }, { passive: true });
     vp.addEventListener('touchmove', function (e) {
       if (!dragging) return;
+      if (e.touches.length !== 1) { cancelTouch(); return; }
       dx = e.touches[0].clientX - sx; dy = e.touches[0].clientY - sy;
       if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       if (axis === 'x') {
         e.preventDefault();
-        track.style.transition = 'none';
-        track.style.transform = 'translateX(calc(' + (-i * 100) + '% + ' + dx + 'px))';
+        if (!window.TTMotion.reduced()) {
+          track.style.transition = 'none';
+          track.style.transform = 'translateX(calc(' + (-i * 100) + '% + ' + dx + 'px))';
+        }
       }
     }, { passive: false });
     vp.addEventListener('touchend', function () {
       if (!dragging) return;
-      dragging = false;
+      dragging = false; touching = false;
       if (axis === 'x') {
         var th = Math.min(80, vp.clientWidth * 0.12);
         if (dx <= -th) go(i + 1);
@@ -153,6 +172,10 @@
       axis = null;
     });
 
+    vp.addEventListener('touchcancel', cancelTouch);
+    window.addEventListener('blur', cancelTouch);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) cancelTouch(); else schedule(); });
+    window.TTMotion.onChange(function () { cancelTouch(); schedule(); });
     paint();
   }
 
@@ -279,82 +302,19 @@
     });
 })();
 
-/* 매니페스토 타이핑 — 패널이 화면에 들어오면 한 글자씩.
-   화면을 벗어나면 리셋해, 다시 들어올 때마다 새로 타이핑된다.
-   data-lines 가 바뀌면(노션 문구 도착) window.__ttManifestoRefresh() 로 다시 타이핑. */
+/* The statement stays readable on first arrival and every revisit. */
 (function () {
-  var el = document.querySelector('.manifesto p[data-typing]');
-  if (!el) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var caret = document.createElement('span');
-  caret.className = 'type-caret';
-  var lines = [], seq = [], timer = null, typed = false, inView = false;
-
-  function build() {
-    lines = (el.getAttribute('data-lines') || el.textContent).split('|');
-    seq = [];
-    lines.forEach(function (ln, li) {
-      if (li) seq.push({ br: true });
-      for (var i = 0; i < ln.length; i++) seq.push({ ch: ln[i] });
+  var element = document.querySelector('.manifesto p[data-statement]');
+  if (!element) return;
+  window.__ttManifestoRefresh = function () {
+    var lines = (element.getAttribute('data-lines') || element.textContent).split('|');
+    element.replaceChildren();
+    lines.forEach(function (line, index) {
+      if (index) element.appendChild(document.createElement('br'));
+      element.appendChild(document.createTextNode(line));
     });
-  }
-  function showFull() {
-    el.replaceChildren();
-    lines.forEach(function (line, index) { if (index) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(line)); });
-    el.appendChild(caret);
-    caret.classList.add('is-done');
-  }
-  function reset() {
-    if (timer) { clearTimeout(timer); timer = null; }
-    typed = false;
-    el.innerHTML = '';
-    el.appendChild(caret);
-    caret.classList.remove('is-done');
-  }
-  function run() {
-    if (typed) return;
-    typed = true;
-    if (reduce) { showFull(); return; }
-    el.classList.add('is-typing');
-    el.innerHTML = '';
-    var holder = document.createElement('span');
-    el.appendChild(holder);
-    el.appendChild(caret);
-    var i = 0;
-    function step() {
-      if (i >= seq.length) {
-        el.classList.remove('is-typing');
-        caret.classList.add('is-done');
-        timer = null;
-        return;
-      }
-      var t = seq[i++];
-      if (t.br) holder.appendChild(document.createElement('br'));
-      else holder.appendChild(document.createTextNode(t.ch));
-      var d = 52;
-      var prev = seq[i - 1];
-      if (prev && prev.br) d = 240;
-      else if (prev && /[,.]/.test(prev.ch)) d = 200;
-      timer = setTimeout(step, d);
-    }
-    timer = setTimeout(step, 180);
-  }
-
-  // 노션 문구가 늦게 도착하면 data-lines 갱신 후 호출 → 새 문구로 다시
-  window.__ttManifestoRefresh = function () { build(); reset(); if (inView) run(); };
-
-  build();
-  reset();
-
-  if (!('IntersectionObserver' in window)) { showFull(); return; }
-  var io = new IntersectionObserver(function (ents) {
-    ents.forEach(function (e) {
-      inView = e.isIntersecting && e.intersectionRatio >= 0.55;
-      if (inView) run();
-      else if (!e.isIntersecting) reset();
-    });
-  }, { threshold: [0, 0.55, 1] });
-  io.observe(el.closest('.panel') || el);
+  };
+  window.__ttManifestoRefresh();
 })();
 
 /* 홈 문구 — Notion "홈 문구" DB(/api/content)로 STATEMENT·상담·STUDIO 문구 교체.
@@ -375,7 +335,7 @@
         if (!key || !(key in c)) return;
         var val = c[key];
         if (val == null || String(val).trim() === '') return;
-        if (el.hasAttribute('data-typing')) {
+        if (el.hasAttribute('data-statement')) {
           el.setAttribute('data-lines', String(val).split('\n').join('|'));
           if (window.__ttManifestoRefresh) window.__ttManifestoRefresh();
           else el.innerHTML = esc(val).replace(/\n/g, '<br>');

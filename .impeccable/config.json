@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "pages/gallery.html"
+        ],
+        "createdAt": "2026-11-11T16:44:32.376Z",
+        "reason": "Agent: two image slots intentionally have no initial src; gallery commits only decoded images and the closed dialog is populated from the decoded stage image before opening"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/gallery.html"
+        ],
+        "createdAt": "2026-11-11T16:56:07.915Z",
+        "reason": "Agent: design.md section 1 explicitly defines a small gallery on warm plaster, and section 2 pins the existing --plaster palette. This motion refinement preserves that incumbent visual identity; the background predates this session."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/about.html"
+        ],
+        "createdAt": "2026-11-11T17:11:20.688Z",
+        "reason": "Agent: verified rendered About in Aside. Section padding-block computes to 80-96px; step text has 31px boundary inset from child row padding; video labels are inset 12px from thumbnail bounds. Static scan misses logical/clamp and child/positioned insets. Photographs intentionally fill their frames."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/about.html"
+        ],
+        "createdAt": "2026-11-11T17:11:20.722Z",
+        "reason": "Agent: design.md sections 1-2 explicitly define the existing warm plaster gallery palette; About preserves that shared brand surface."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/css/pages/about.css"
+        ],
+        "createdAt": "2026-11-11T17:11:20.756Z",
+        "reason": "Agent: the flagged 13px border-left is the .film__play::after CSS triangle depicting a play icon, not a decorative side border on a card."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "assets/css/pages/about.css"
+        ],
+        "createdAt": "2026-11-11T17:11:20.798Z",
+        "reason": "Agent: the flagged transparent 8px top and bottom borders belong to the .film__play::after play triangle. The rounded control itself has a normal 1px border; no thick accent border is applied to a rounded card."
+      }
+    ]
+  }
+}

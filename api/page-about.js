@@ -192,7 +192,7 @@ function rLoc(row, no) {
   const img = row.images[0];
   const mapHtml = img
     ? '<img src="' + esc(opt(img.src, 1200)) + '" alt="' + esc(img.caption) + '" loading="lazy" decoding="async">\n' +
-      '        <a href="' + esc(safeUrl(m.mapUrl)) + '" target="_blank" rel="noopener" aria-label="' + esc(m.mapAria || '') + '"></a>'
+      '        <a href="' + esc(safeUrl(m.mapUrl)) + '" target="_blank" rel="noopener" aria-label="' + esc(m.mapAria || '지도에서 스튜디오 위치 보기') + '"></a>'
     : '';
   const ways = (pm.many.way || []).map(function (v) {
     const p = pipe2(v);

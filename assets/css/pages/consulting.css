@@ -8,19 +8,19 @@
 
 /* 상단 진행 바 — 헤어라인 한 줄 */
 .tf__progress { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--hairline); z-index: 6; transition: opacity 0.4s; }
-.tf__progress span { display: block; height: 100%; width: 0; background: var(--fg); opacity: 0.5; transition: width 0.7s cubic-bezier(.66,0,.18,1); }
+.tf__progress span { display: block; height: 100%; background: var(--fg); opacity: 0.5; transform-origin:left; transform:scaleX(0); width:100%; transition:transform var(--motion-state) var(--motion-ease); }
 
 /* 슬라이드 트랙 */
 .tf__viewport { height: 100%; overflow: hidden; }
-.tf__track { transition: transform 0.62s cubic-bezier(.66,0,.18,1); }
+.tf__track { transition:transform var(--motion-state) var(--motion-ease); }
 
 .tf__q {
   display: flex; flex-direction: column; justify-content: center;
   box-sizing: border-box;
   max-width: 760px; margin-inline: auto;
   padding: 0 var(--gutter);
-  opacity: 0; transform: translateY(16px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity:0;
+  transition:opacity var(--motion-feedback) ease;
 }
 .tf__q.is-active { opacity: 1; transform: none; }
 
@@ -201,7 +201,7 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tf__track, .tf__q { transition: none; }
+  .tf__track, .tf__q, .tf__progress span { transition:none; }
   .tf__q.shake { animation: none; }
 }
 
@@ -220,6 +220,6 @@ textarea.tf__input { resize: none; line-height: 1.45; min-height: 92px; }
 }
 .tf__loading p { font-size: 13.5px; letter-spacing: 0.06em; color: var(--muted); }
 @keyframes tfSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .tf__spinner { animation-duration: 2.2s; } }
+@media (prefers-reduced-motion: reduce) { .tf__spinner { animation:none; } }
 
 .tf { background: transparent; }

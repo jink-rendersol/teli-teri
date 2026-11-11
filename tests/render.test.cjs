@@ -60,9 +60,14 @@ test('image URLs use originals locally and retain optimization in deployed envir
       assert.ok(utils.imageUrl(source, 1600).startsWith('/_vercel/image?'));
     }
   } finally { if (previous == null) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = previous; }
-  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]', '0.0.0.0', 'studio.local', '192.168.0.66', '10.0.0.2', '172.16.0.2', '172.31.255.254']) {
     const box = { window: { location: { hostname } } };
     vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/utils'), 'utf8'), box);
     assert.equal(box.TTUtils.imageUrl(source, 1600), source);
+  }
+  for (const hostname of ['teliteri.com', 'preview.vercel.app', '172.15.0.1', '172.32.0.1']) {
+    const box = { window: { location: { hostname } } };
+    vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/utils'), 'utf8'), box);
+    assert.ok(box.TTUtils.imageUrl(source, 1600).startsWith('/_vercel/image?'), hostname);
   }
 });

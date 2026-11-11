@@ -8,7 +8,10 @@
   }
   function isLocalDevelopment() {
     if (typeof window !== 'undefined') {
-      return ['localhost', '127.0.0.1', '[::1]', '::1'].indexOf(window.location.hostname) >= 0;
+      var host = window.location.hostname;
+      var localName = /(?:^|\.)localhost$|\.local$/i.test(host);
+      var privateIPv4 = /^(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})$/.test(host);
+      return ['127.0.0.1', '0.0.0.0', '[::1]', '::1'].indexOf(host) >= 0 || localName || privateIPv4;
     }
     // 이 정적 사이트의 vercel dev는 플랫폼 환경변수를 넣지 않을 수도 있다.
     return typeof process !== 'undefined' && (process.env.VERCEL_ENV === 'development' ||
