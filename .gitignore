@@ -28,4 +28,5 @@ node_modules
 /.claude/
 /.agents/
 /.impeccable/*.local.json
+/.impeccable/live/
 /skills-lock.json
