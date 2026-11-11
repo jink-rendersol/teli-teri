@@ -29,4 +29,6 @@ node_modules
 /.agents/
 /.impeccable/*.local.json
 /.impeccable/live/
+/.impeccable/hook.cache.json
+/.impeccable/critique/
 /skills-lock.json
