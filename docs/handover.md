@@ -1,5 +1,7 @@
 # 프로젝트 이관 체크리스트
 
+상담은 Tally 폼 `GxLBvp`로 접수합니다. 인계 대상에 Tally 폼 편집·응답 접근·Notion 연동·알림 관리 권한을 포함합니다. Vercel 환경변수 이전과는 별개이며 로컬·Preview도 같은 폼을 사용합니다.
+
 [프로젝트 안내](../README.md) · [환경변수](environment.md) · [운영 매뉴얼](manual.md) · [배포·복구](deployment.md)
 
 ## 권장 이관 방식

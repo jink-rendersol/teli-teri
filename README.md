@@ -1,6 +1,8 @@
 # teli teri — 인테리어 디자인 웹사이트
 
-Rendersol Inc.의 인테리어 브랜드 teli teri 웹사이트입니다. HTML·CSS·JavaScript와 Vercel Node 함수로 구성하며, 갤러리·홈 문구·About·상담 신청은 Notion DB 4개를 사용합니다. 별도 프레임워크, 빌드 명령, 런타임 npm 의존성은 없습니다.
+Rendersol Inc.의 인테리어 브랜드 teli teri 웹사이트입니다. HTML·CSS·JavaScript와 Vercel Node 함수로 구성하며, 갤러리·홈 문구·About은 Notion DB를 사용하고 상담은 Tally 폼을 삽입합니다. 별도 프레임워크, 빌드 명령, 런타임 npm 의존성은 없습니다.
+
+상담 페이지는 Tally 폼 `GxLBvp`를 사용합니다. 질문·제출·Notion 연결·알림은 Tally에서 관리합니다. 기존 `/api/consult`는 호환용으로 보존되어 있으며 현재 화면에서는 호출하지 않습니다. 아래 상담 DB 환경변수와 기존 상담 API 검증은 해당 호환 기능에 관한 안내입니다. 로컬·Preview도 같은 Tally 폼을 사용하므로 시험 제출 전 수신처를 확인합니다.
 
 ## 처음 인수받았다면
 
@@ -73,6 +75,8 @@ aside repl --file tests/browser/about-motion.browser.js
 
 ## 화면과 소스
 
+전체 구성과 페이지별 역할, Notion 데이터 흐름은 [전체 구조와 Notion 연계](docs/architecture.md)를 참고합니다.
+
 | 공개 경로 | 마크업 | 동작 |
 |---|---|---|
 | `/` | `pages/index.html` | 세로 전시 덱, 대표작 수동 탐색과 선택적 자동 넘김 |
@@ -98,6 +102,7 @@ docs/                   인계·환경변수·운영·배포 문서
 
 ## 문서
 
+- [전체 구조와 Notion 연계](docs/architecture.md): 페이지별 역할과 데이터 전달 흐름.
 - [이관 체크리스트](docs/handover.md): 권한·데이터·소유권 이전 순서와 인수 완료 기준.
 - [환경변수 설정](docs/environment.md): 환경별 등록, `_DEV` 우선순위, 안전한 확인 방법.
 - [운영 매뉴얼](docs/manual.md): 콘텐츠 편집, 상담 처리, 점검·장애 대응.

@@ -1,5 +1,7 @@
 # 운영 매뉴얼
 
+현재 상담 화면은 Tally 폼 `GxLBvp`입니다. 질문·필수값·동의·완료 안내와 응답은 Tally에서 관리하고, Notion 저장은 Tally의 Integrations → Notion에서 대상 DB와 질문을 연결합니다. 임베드를 넣는 것만으로 기존 상담 DB에 연결되지는 않습니다. 아래 기존 상담 DB·첨부 3MB·웹훅 처리 설명은 보존된 `/api/consult` 기준이며 현재 Tally 폼에 적용되지 않습니다. 로컬·Preview도 같은 폼을 사용합니다.
+
 [프로젝트 안내](../README.md) · [Notion 속성표](notion.md) · [환경변수](environment.md) · [배포·복구](deployment.md)
 
 ## 운영자가 알아둘 구조
