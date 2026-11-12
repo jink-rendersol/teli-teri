@@ -78,8 +78,7 @@
   opacity: 0.8; transition: opacity 0.5s;
 }
 .home-deck.is-scrolled .cover__hint { opacity: 0; }
-.cover__hint .ln { width: 1px; height: 30px; background: currentColor; animation: hintLn 2.4s ease-in-out infinite; transform-origin: top; }
-@keyframes hintLn { 0%,100% { transform: scaleY(0.4); opacity: 0.3; } 50% { transform: scaleY(1); opacity: 0.9; } }
+.cover__hint .ln { width: 1px; height: 30px; background: currentColor; }
 
 /* 2) manifesto — 단 한 줄의 조용한 선언 */
 .manifesto { text-align: center; }
@@ -94,24 +93,6 @@
   margin-inline: auto;
   text-wrap: balance;
 }
-/* 타이핑 효과 — 패널 진입 시 한 글자씩. 깜빡이는 가는 커서. */
-.manifesto p.is-typing { text-wrap: nowrap; }
-.type-caret {
-  display: inline-block;
-  width: 1px;
-  height: 1.05em;
-  margin-left: 0.04em;
-  vertical-align: -0.12em;
-  background: currentColor;
-  opacity: 0.55;
-  animation: caretBlink 1.05s steps(1) infinite;
-}
-.type-caret.is-done { animation-duration: 1.3s; opacity: 0.32; }
-@keyframes caretBlink { 0%, 50% { opacity: 0.55; } 50.01%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .type-caret { display: none; }
-}
-
 /* 3–5) featured pieces — 한 화면에 한 작품. 단일 재사용 컴포넌트.
    노션 이미지는 비율 정보가 없으므로, 로드 시 실제 비율을 측정해
    data-orient(landscape/portrait/square)를 붙이면 레이아웃이 스스로 적응한다.
@@ -176,22 +157,23 @@
   display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.4vh, 28px);
 }
 .works__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.works__nav { display: flex; align-items: center; gap: 14px; }
-.works__count { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.works__nav { display: flex; align-items: center; gap: 8px; }
+.works__count { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-variant-numeric: tabular-nums; white-space:nowrap; }
 .works__count b { color: var(--fg); font-weight: 500; }
 .works__arr {
   -webkit-appearance: none; appearance: none; background: none; border: 0; cursor: pointer;
-  width: 40px; height: 40px; border-radius: 50%; color: var(--fg);
+  width: 44px; height: 44px; border-radius: 50%; color: var(--fg);
   font-size: 22px; line-height: 1; display: grid; place-items: center;
   transition: background 0.2s, opacity 0.2s;
 }
+.works__play { min-height:44px; padding:6px 10px; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; white-space:nowrap; cursor:pointer; }
+.works__play[aria-pressed="true"] { color:var(--fg); }
 .works__arr:hover { background: color-mix(in oklab, var(--fg) 7%, transparent); }
 .works__arr[disabled] { opacity: 0.26; cursor: default; }
 .works__viewport { position: relative; flex: 0 1 auto; min-height: 0; overflow-x: clip; overflow-y: visible; }
 .works__track {
   display: flex; height: auto; align-items: center;
-  transition: transform 0.62s cubic-bezier(0.4, 0, 0.1, 1);
-  will-change: transform;
+  transition: transform var(--motion-view) var(--motion-ease);
 }
 .works__slide {
   flex: 0 0 100%; min-width: 0;
@@ -308,5 +290,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home-deck { scroll-snap-type: none; scroll-behavior: auto; }
-  .cover__hint .ln { animation: none; }
+  .works__track, .photo > img, .cta-btn, .aboutland { transition:none; }
+}
+
+@media (max-width:680px) {
+  .works__head { flex-wrap:wrap; gap:4px 8px; }
+  .works__head > .eyebrow { white-space:nowrap; letter-spacing:.16em; }
+  .works__nav { gap:2px; margin-left:auto; }
+  .works__play { padding-inline:4px; }
+  .works__count { letter-spacing:.08em; }
 }

@@ -1,25 +1,21 @@
 # Notion 콘텐츠 관리
 
-[프로젝트 안내](../README.md) · [환경변수 예시](../.env.example)
+[프로젝트 안내](../README.md) · [환경변수 설정](environment.md) · [운영 매뉴얼](manual.md)
 
 ## Notion 연동
 
 갤러리·상담 신청·홈 문구·About은 Notion 데이터베이스 4개와 연결됩니다. 시크릿 토큰이 필요하므로
 브라우저에서 직접 호출하지 않고, Vercel 서버리스 함수(`/api`)를 통해 안전하게 처리합니다.
 
-### 1) 인테그레이션 토큰 발급
+### 1) 내부 연결과 DB 공유
 
-1. https://www.notion.so/my-integrations → **New integration** → 유형 **Internal**
-2. 워크스페이스 선택 후 생성 → **Internal Integration Secret** 복사 (`secret_...` 또는 `ntn_...`)
-3. 권한(Capabilities): 갤러리는 **읽기**, 상담 저장은 **콘텐츠 삽입(Insert content)** 이 필요합니다.
+[Notion 내부 연결 관리](https://www.notion.so/my-integrations)에서 워크스페이스 소유자가 대상 워크스페이스의 내부 연결을 생성합니다. 네 DB의 읽기와 상담 저장의 콘텐츠 삽입 권한이 필요합니다. 토큰은 비밀정보 보관소 또는 Vercel 서버 환경변수로만 전달합니다.
 
-### 2) 데이터베이스 만들고 "연결" 공유 (필수)
+각 DB 또는 권한을 상속할 부모 페이지의 연결 메뉴에서 해당 연결의 접근을 허용합니다. 연결 자체의 권한과 페이지·DB 공유는 함께 확인해야 합니다. [Notion 공식 안내](https://developers.notion.com/guides/connections-and-tokens/internal-connections)
 
-각 데이터베이스를 만든 뒤, DB 페이지 우상단 **••• → 연결(Connections) → 위 인테그레이션 추가**.
-이 공유를 안 하면 모든 API 호출이 `404 object_not_found` 로 실패합니다.
+### 2) ID 확인
 
-데이터베이스 ID는 DB를 브라우저로 열었을 때 URL에서 확인:
-`https://www.notion.so/<워크스페이스>/`**`<DATABASE_ID>`**`?v=<view_id>` — 굵은 32자리 부분.
+DB를 열어 URL에서 32자리 DB ID를 확인합니다. 하이픈이 있는 UUID도 허용됩니다. 전체 URL이나 `?v=` 뒤의 뷰 ID를 환경변수에 넣지 않습니다. 잘못된 ID·공유 누락은 `object_not_found` 등의 오류를 일으킬 수 있습니다.
 
 ### 3) 갤러리(프로젝트) 데이터베이스 스키마
 
@@ -42,14 +38,11 @@
    - `Living — 오후의 빛이 오래 머무는 자리.` → 라벨 `Living`, 캡션 `오후의 빛이…`
    - 구분자(`—`, `|`, `:`)가 없으면 캡션 전체가 한 줄 설명이 됩니다.
 
-> 업로드 이미지(Notion 호스팅) URL은 1시간마다 만료되지만, 갤러리 API가 매 요청 시
-> 새 URL을 받아오므로(캐시 10분) 문제 없습니다. 영구 URL이 필요하면 외부 이미지 URL을 사용하세요.
+Notion 업로드 이미지 주소는 만료될 수 있어 `api/gimg.js`가 블록에서 최신 주소를 다시 조회합니다. 외부 이미지 URL은 원본이 공개적으로 접근 가능해야 합니다. 응답 캐시로 편집 내용이 수분 동안 이전 상태로 보일 수 있습니다.
 
-연결 실패 시 갤러리는 오류 안내와 재시도 버튼을 표시합니다. 공개된 프로젝트가 없으면 빈 상태를 표시합니다. 샘플 프로젝트나 다른 작품의 사진으로 대체하지 않습니다.
+연결 실패 시 갤러리는 오류 안내와 재시도를, 공개 프로젝트가 없으면 빈 상태를 표시합니다. 샘플 프로젝트나 다른 작품의 사진으로 대체하지 않습니다.
 
-**홈 화면도 같은 DB를 사용합니다** — 커버는 `순서 1` 프로젝트의 첫 컷, 대표작 3개는 순서 1–3,
-"전체 작업" 목록은 4번째부터 최대 6개가 자동 표시됩니다. 즉 **Notion 에서 순서 1–3에 둔
-프로젝트가 홈의 얼굴**이 됩니다. 갤러리 조회 실패 시 홈은 브랜드 커버와 오류 안내를 표시합니다. 홈 문구 조회 실패 시에는 기본 브랜드 문구를 유지합니다.
+홈 커버와 대표작 3개도 같은 DB를 사용합니다. 순서가 앞선 공개 프로젝트 중 사진이 있는 작품이 홈에 사용됩니다. 갤러리 조회 실패 시 브랜드 커버와 오류 안내를, 홈 문구 조회 실패 시 기본 문구를 유지합니다.
 
 ### 4) 상담 신청 데이터베이스 스키마
 
@@ -81,7 +74,7 @@
 
 서버에서도 화면의 필수 항목, 연락처·이메일·면적·착공일, 개인정보 동의를 검증합니다.
 
-### 4-b) 홈 문구(키-값) 데이터베이스 스키마
+### 4-a) 홈 문구(키-값) 데이터베이스 스키마
 
 홈 화면의 STATEMENT·상담 유도 문구·STUDIO 문구를 노션에서 편집할 수 있습니다.
 `api/content.js`(`GET /api/content`)가 읽어 홈의 `[data-content="키"]` 요소에 적용하고,
@@ -93,46 +86,33 @@
 | `값` / `Value` | 텍스트(rich_text) | 실제 문구 — 여기만 수정. 줄바꿈은 Shift+Enter |
 | `설명` | 텍스트 | 무슨 문구인지 메모(선택) |
 
-키 목록: `statement.eyebrow`(STATEMENT 영문 라벨), `statement.body`(큰 문구·타이핑),
+키 목록: `statement.eyebrow`(STATEMENT 영문 라벨), `statement.body`(큰 문구),
 `cta.title`/`cta.line`(하단 상담 유도 2줄), `studio.eyebrow`/`studio.title`(맨 끝 About 안내).
-**키는 그대로 두고 "값"만 고치면** 약 5분 내 홈에 반영됩니다.
+**키는 그대로 두고 값만 편집합니다.** 반영에는 CDN 캐시 때문에 수분 또는 그 이상이 걸릴 수 있습니다. 정확히 5분 내 반영을 보장하지 않습니다.
 
-### 5) Vercel 환경변수
+### 5) About 데이터베이스 스키마
 
-`.env.example` 참고. Vercel 대시보드(Settings → Environment Variables) 또는 CLI로 등록:
+About은 단일 DB의 각 행을 화면의 한 요소로 읽습니다. 아래 속성명을 유지합니다.
 
-```bash
-vercel env add NOTION_TOKEN          # 인테그레이션 시크릿
-vercel env add NOTION_GALLERY_DB_ID  # 갤러리 DB ID
-vercel env add NOTION_CONSULT_DB_ID  # 상담 DB ID
-vercel env add NOTION_CONTENT_DB_ID  # 홈 문구 DB ID
-vercel env add NOTION_ABOUT_DB_ID    # About DB ID
-# (선택) vercel env add NOTION_VERSION   # 기본 2022-06-28
-```
+| 속성 | 타입 | 역할 |
+|---|---|---|
+| `제목` | 제목(title) | 문구의 고정 키 또는 단계·영상 등의 표시 제목 |
+| `섹션` | 선택(select) | `랜딩`, `소개`, `대표`, `과정`, `영상`, `오시는길` |
+| `종류` | 선택(select) | `문구`, `문단`, `단계`, `구성요소`, `영상`, `교통`, `링크`, `이미지` |
+| `내용` | 텍스트(rich_text) | 실제 문구·본문·설명 |
+| `보조` | 텍스트(rich_text) | 이미지 설명, 영상 날짜 등 |
+| `링크` | URL | 영상·지도·교통 링크 |
+| `이미지` | 파일(files) | 이미지 행의 첫 파일 사용. 업로드·외부 URL 지원 |
+| `공개` | 체크박스 | 체크 해제한 행은 조회에서 제외 |
 
-등록 후 **재배포**해야 적용됩니다(`vercel --prod`). 시크릿은 클라이언트에 노출되지 않습니다.
+문구 행은 섹션과 `제목`의 조합으로 조회합니다. 예를 들어 소개의 `큰 제목`, 대표의 `강조 문구`는 이름을 바꾸지 않고 `내용`을 수정합니다. 정확한 초기 키는 [시딩 데이터](../scripts/seed-about.mjs)의 `CONTENT` 목록을 참고합니다. 기존 DB를 편집하기 위해 시딩을 다시 실행할 필요는 없습니다.
 
-### 6) 로컬에서 함수까지 테스트
+문단은 `내용`의 rich text를 사용하고, 단계는 제목·내용, 영상은 제목·보조 날짜·링크를 사용합니다. 이미지의 업로드 파일은 `api/aimg.js` 프록시를 사용합니다. 일부 필수 문구·사진이 빠지거나 조회가 실패하면 정적 기본값이 표시될 수 있습니다.
 
-```bash
-npm i -g vercel        # 최초 1회
-vercel link            # 프로젝트 연결(최초 1회)
-vercel env pull .env   # 환경변수 내려받기 (.env 는 커밋 금지)
-vercel dev             # http://localhost:3000 — 정적 + /api 동시 구동
-```
+섹션 순서는 코드로 고정되어 있습니다. 섹션 안의 목록은 현재 API 조회 결과의 역순을 사용하며 별도의 순서 속성은 없습니다. Notion 보기의 드래그 순서와 사이트 순서가 같다고 가정하지 않습니다. 순서 제어가 필요하면 명시적 순서 속성과 정렬 로직을 추가해야 합니다.
 
-순수 정적 미리보기만 필요하면 `python3 -m http.server 8000` 도 됩니다(이 경우 `/api`는
-정상 제공되지 않아 갤러리·상담은 오류 안내를 보여줍니다).
+### 6) 환경 등록과 실행
 
-## 환경변수 요약
+서버 런타임은 [환경변수 설정](environment.md), 로컬 실행은 [README](../README.md#로컬-실행)를 따릅니다. `vercel dev`는 Development 값을 메모리에 읽으므로 사전 `env pull`이 필수는 아닙니다. 환경변수를 바꾸면 개발 서버 재시작 또는 새 배포가 필요합니다.
 
-| 변수 | 용도 | 필수 |
-|------|------|------|
-| `NOTION_TOKEN` | Notion 인테그레이션 시크릿 | ✅ |
-| `NOTION_GALLERY_DB_ID` | 갤러리(프로젝트) DB ID | 갤러리 연동 시 |
-| `NOTION_CONSULT_DB_ID` | 상담 신청 DB ID | 상담 저장 시 |
-| `NOTION_CONTENT_DB_ID` | 홈 문구(키-값) DB ID | 홈 문구 편집 시 |
-| `NOTION_ABOUT_DB_ID` | About 콘텐츠 단일 DB ID(행마다 섹션·종류·내용) | About 편집 시 |
-| `NOTION_ABOUT_PAGE_ID` | About DB 를 담는 부모 페이지 ID(시딩 위치) | 시딩 시 |
-| `CONSULT_WEBHOOK_URL` | 새 상담 알림 Slack/Discord 웹훅 | ❌ (선택) |
-| `NOTION_VERSION` | Notion API 버전(기본 `2022-06-28`) | ❌ |
+[새 환경 초기화](setup.md)는 비어 있는 DB와 샘플을 만드는 절차이며 기존 데이터 이전 절차가 아닙니다. 운영 콘텐츠·상담 DB를 보존하려면 [이관 체크리스트](handover.md)를 따릅니다.

@@ -27,6 +27,7 @@
       q.querySelectorAll('.tf__opt').forEach(function (option) { option.setAttribute('aria-pressed', option.classList.contains('is-on') ? 'true' : 'false'); });
     });
     function move(shouldFocus) {
+      clearTimeout(choiceTimer);
       track.style.transform = 'translateY(' + (-i * ph()) + 'px)';
       qs.forEach(function (q, n) { q.classList.toggle('is-active', n === i); q.inert = n !== i; q.setAttribute('aria-hidden', n !== i ? 'true' : 'false'); });
       var q = qs[i];
@@ -36,12 +37,12 @@
       root.classList.toggle('is-done', q.hasAttribute('data-done'));
       if (chrome) {
         if (curEl) curEl.textContent = ci + 1;
-        if (bar) bar.style.width = (content.length > 1 ? (ci / (content.length - 1) * 100) : 100) + '%';
-      } else if (q.hasAttribute('data-done') && bar) { bar.style.width = '100%'; }
+        if (bar) bar.style.transform = 'scaleX(' + (content.length > 1 ? ci / (content.length - 1) : 1) + ')';
+      } else if (q.hasAttribute('data-done') && bar) { bar.style.transform = 'scaleX(1)'; }
       clearTimeout(focusTimer);
       if (shouldFocus !== false) {
         var target = q.hasAttribute('data-done') ? q.querySelector('.tf__qtitle') : q.querySelector('input, textarea, button, select');
-        if (target) focusTimer = setTimeout(function () { if (qs[i] === q) target.focus({ preventScroll: true }); }, 440);
+        if (target) focusTimer = setTimeout(function () { if (qs[i] === q) target.focus({ preventScroll: true }); }, window.TTMotion.reduced() ? 0 : 140);
       }
     }
     function warn(q, on) {
@@ -220,6 +221,7 @@
     }
     function prev() { if (!submitting && !qs[i].hasAttribute('data-done') && i > 0) { i--; move(); } }
 
+    var choiceTimer;
     track.querySelectorAll('[data-chip-group]').forEach(function (group) {
       var multi = group.hasAttribute('data-multi');
       group.addEventListener('click', function (e) {
@@ -230,7 +232,8 @@
           group.querySelectorAll('.tf__opt').forEach(function (c) { c.classList.remove('is-on'); });
           opt.classList.add('is-on');
           var q = opt.closest('[data-q]');
-          setTimeout(function () { if (qs.indexOf(q) === i) next(); }, 300);
+          clearTimeout(choiceTimer);
+          choiceTimer = setTimeout(function () { if (qs.indexOf(q) === i) next(); }, 180);
         }
         group.querySelectorAll('.tf__opt').forEach(function (option) { option.setAttribute('aria-pressed', option.classList.contains('is-on') ? 'true' : 'false'); });
       });
@@ -290,7 +293,7 @@
       if (!atEdge(qs[i], dir)) return;             // 패널 안에서 스크롤할 게 남았으면 양보
       e.preventDefault();
       clearTimeout(wheelIdle);
-      wheelIdle = setTimeout(function () { wheelLock = false; }, 220); // 스크롤이 멈춰야 다음 단계 허용
+      wheelIdle = setTimeout(function () { wheelLock = false; }, 260); // 스크롤이 멈춰야 다음 단계 허용
       if (wheelLock) return;
       wheelLock = true;
       if (dir > 0) next(); else prev();

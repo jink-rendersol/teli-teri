@@ -136,7 +136,7 @@ const GALLERY_SEED = [
 ];
 const CONTENT_SEED = [
   ['statement.eyebrow', 'Intelligence of Interior Design', '홈 STATEMENT 윗 라벨(영문)'],
-  ['statement.body', '공간을 꾸미기 전에,\n삶을 읽습니다.', '홈 STATEMENT 큰 문구 (줄바꿈 가능, 타이핑)'],
+  ['statement.body', '공간을 꾸미기 전에,\n삶을 읽습니다.', '홈 STATEMENT 큰 문구 (줄바꿈 가능)'],
   ['cta.title', '당신의 공간을 함께 그려볼까요.', '홈 하단 상담 유도 제목'],
   ['cta.line', '도면 한 장, 사진 한 컷이면 충분합니다.', '홈 하단 상담 유도 보조 문구'],
   ['studio.eyebrow', 'About the Studio', '홈 맨 끝 About 윗 라벨(영문)'],

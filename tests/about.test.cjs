@@ -21,3 +21,20 @@ test('About single DB keeps text, steps, links, videos and hidden rows after rem
   assert.equal(sections[4].videos[0].sub, '2026.11'); assert.equal(sections[4].videos[0].url, 'https://youtu.be/12345678901');
   assert.match(sections[5].meta, /way: 지하철 \| 역에서 도보/); assert.match(sections[5].meta, /link: 지도 \| https:\/\/example.com\/map/);
 });
+
+test('About map remains named when optional mapAria metadata is missing', async () => {
+  const section = { section: 'loc', label: '오시는 길', title: '스튜디오', body: '',
+    images: [{ src: '/assets/images/about-map.jpg', caption: '스튜디오 약도' }],
+    meta: 'mapUrl: https://example.com/map' };
+  const box = { module: { exports: {} }, console, setTimeout: () => 0,
+    process: { cwd: () => require('node:path').resolve(__dirname, '..') },
+    require: name => name === './_data'
+      ? { getAboutSections: async () => ({ sections: [section] }), pad2: n => String(n).padStart(2, '0') }
+      : name === '../assets/js/utils' ? require('../assets/js/utils') : require(name) };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../api/page-about'), 'utf8'), box);
+  const response = { setHeader() {}, status(code) { this.code = code; return this; }, send(html) { this.html = html; } };
+  await box.module.exports({}, response);
+  assert.equal(response.code, 200);
+  assert.match(response.html, /href="https:\/\/example.com\/map"[^>]*aria-label="지도에서 스튜디오 위치 보기"/);
+  assert.ok(response.html.includes('/assets/js/pages/about.js'));
+});
