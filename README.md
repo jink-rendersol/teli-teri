@@ -73,6 +73,8 @@ aside repl --file tests/browser/about-motion.browser.js
 
 ## 화면과 소스
 
+전체 구성과 페이지별 역할, Notion 데이터 흐름은 [전체 구조와 Notion 연계](docs/architecture.md)를 참고합니다.
+
 | 공개 경로 | 마크업 | 동작 |
 |---|---|---|
 | `/` | `pages/index.html` | 세로 전시 덱, 대표작 수동 탐색과 선택적 자동 넘김 |
@@ -98,6 +100,7 @@ docs/                   인계·환경변수·운영·배포 문서
 
 ## 문서
 
+- [전체 구조와 Notion 연계](docs/architecture.md): 페이지별 역할과 데이터 전달 흐름.
 - [이관 체크리스트](docs/handover.md): 권한·데이터·소유권 이전 순서와 인수 완료 기준.
 - [환경변수 설정](docs/environment.md): 환경별 등록, `_DEV` 우선순위, 안전한 확인 방법.
 - [운영 매뉴얼](docs/manual.md): 콘텐츠 편집, 상담 처리, 점검·장애 대응.
