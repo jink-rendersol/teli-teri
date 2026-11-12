@@ -32,3 +32,5 @@ node_modules
 /.impeccable/hook.cache.json
 /.impeccable/critique/
 /skills-lock.json
+.vercel
+.env*
