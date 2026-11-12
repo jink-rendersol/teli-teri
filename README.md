@@ -1,6 +1,8 @@
 # teli teri — 인테리어 디자인 웹사이트
 
-Rendersol Inc.의 인테리어 브랜드 teli teri 웹사이트입니다. HTML·CSS·JavaScript와 Vercel Node 함수로 구성하며, 갤러리·홈 문구·About·상담 신청은 Notion DB 4개를 사용합니다. 별도 프레임워크, 빌드 명령, 런타임 npm 의존성은 없습니다.
+Rendersol Inc.의 인테리어 브랜드 teli teri 웹사이트입니다. HTML·CSS·JavaScript와 Vercel Node 함수로 구성하며, 갤러리·홈 문구·About은 Notion DB를 사용하고 상담은 Tally 폼을 삽입합니다. 별도 프레임워크, 빌드 명령, 런타임 npm 의존성은 없습니다.
+
+상담 페이지는 Tally 폼 `GxLBvp`를 사용합니다. 질문·제출·Notion 연결·알림은 Tally에서 관리합니다. 기존 `/api/consult`는 호환용으로 보존되어 있으며 현재 화면에서는 호출하지 않습니다. 아래 상담 DB 환경변수와 기존 상담 API 검증은 해당 호환 기능에 관한 안내입니다. 로컬·Preview도 같은 Tally 폼을 사용하므로 시험 제출 전 수신처를 확인합니다.
 
 ## 처음 인수받았다면
 

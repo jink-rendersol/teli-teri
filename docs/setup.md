@@ -1,5 +1,7 @@
 # 새 환경 초기화
 
+현재 상담 페이지는 Tally 폼 `GxLBvp`를 삽입합니다. 아래 스크립트가 만드는 상담 DB는 기존 API용이며 Tally 연결을 생성하지 않습니다. Tally 폼·응답·Notion 연결·알림 권한은 별도로 인계합니다.
+
 [프로젝트 안내](../README.md) · [환경변수](environment.md) · [기존 사이트 인계](handover.md)
 
 ## 실행 대상

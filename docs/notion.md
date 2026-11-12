@@ -1,5 +1,7 @@
 # Notion 콘텐츠 관리
 
+상담은 현재 Tally 폼 `GxLBvp`에서 접수합니다. 아래 상담 스키마·첨부·검증 설명은 보존된 기존 `/api/consult` 기준입니다. Tally에서 기존 상담 DB를 사용할 경우 질문과 속성을 별도로 매핑해야 합니다.
+
 [프로젝트 안내](../README.md) · [환경변수 설정](environment.md) · [운영 매뉴얼](manual.md)
 
 ## Notion 연동

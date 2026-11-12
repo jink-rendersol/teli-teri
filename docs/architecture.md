@@ -41,7 +41,7 @@
 
 **About**은 서버가 Notion 행들을 섹션으로 묶어 HTML 본문을 만듭니다. 브라우저의 `about.js`는 표시된 콘텐츠의 모션을 담당합니다. Notion 조회 실패·시간 초과 시 HTML의 기본 소개가 표시됩니다.
 
-**Consulting**은 브라우저에서 답변을 모아 `/api/consult`로 보냅니다. 서버가 다시 검증한 뒤 Notion 상담 DB에 새 행을 만듭니다. 첨부 업로드와 선택 웹훅 알림도 서버에서 처리합니다. 담당자는 Notion에서 접수 내용을 확인하고 상태를 변경합니다.
+**Consulting**은 Tally 폼 `GxLBvp`를 iframe으로 표시합니다. 질문·검증·제출·완료 안내는 Tally가 담당합니다. Notion 저장과 알림은 Tally에서 별도로 연결해야 하며, 임베드만으로 기존 상담 DB에 자동 연결되지는 않습니다. 기존 `/api/consult`는 호환용으로 보존되어 있으나 현재 상담 화면은 호출하지 않습니다.
 
 Notion 조회와 데이터 변환은 주로 `api/_data.js`, 인증·환경 선택은 `api/_notion.js`에서 공통으로 처리합니다. 상담 저장은 `api/consult.js`가 담당합니다.
 
